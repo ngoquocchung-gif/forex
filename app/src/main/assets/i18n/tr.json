@@ -122,7 +122,7 @@
 "data_sources": "Veri: Yahoo Finance, Forex Factory, Google News",
 "clear_q": "Günlük temizlensin mi?", "clear_msg": "Tüm geçmiş ve istatistikler kalıcı olarak silinecek.",
 "about_title": "TradeScope hakkında",
-"about_body": "TradeScope her enstrümanı (forex, metaller, enerji, endeksler, hisseler, kripto, tarım) teknik kurallarla otomatik analiz eder: çoklu zaman dilimli piyasa yapısı (BOS/CHoCH), Order Block, FVG, likidite, EMA/RSI/MACD, Market Profile, piyasalar arası ve tarihsel istatistikler. Yapay zekâ yok, hesap gerekmez.\n\nVeriler Yahoo Finance (birkaç dakika gecikmeli olabilir), Forex Factory ve Google News'ten ücretsiz alınır.\n\nYalnızca bilgi amaçlıdır, yatırım tavsiyesi değildir. Özellikle kaldıraçlı işlemler tüm sermayenizi kaybetmenize yol açabilir.",
+"about_body": "TradeScope her enstrümanı (forex, metaller, enerji, endeksler, hisseler, kripto, tarım) teknik kurallarla otomatik analiz eder: çoklu zaman dilimli piyasa yapısı (BOS/CHoCH), Order Block, FVG, likidite, EMA/RSI/MACD, Market Profile, piyasalar arası ve tarihsel istatistikler. Hesap gerekmez.\n\nVeriler Yahoo Finance (birkaç dakika gecikmeli olabilir), Forex Factory ve Google News'ten ücretsiz alınır.\n\nYalnızca bilgi amaçlıdır, yatırım tavsiyesi değildir. Özellikle kaldıraçlı işlemler tüm sermayenizi kaybetmenize yol açabilir.",
 "nt_news_t": "Yakında {0} haberi: {1}",
 "nt_news_b": "Saat {0}. Beklenti {1}, önceki {2}. Açıklama öncesi ve sonrası 15–30 dakika işlem yapmamayı düşünün.",
 "st_expand": "ARALIK GENİŞLİYOR (ADR20 aşıldı)", "st_squeeze": "SIKIŞMA (aralık < ADR20'nin %50'si)", "st_normal": "Normal oynaklık",
@@ -241,5 +241,6 @@
 "trk_dn_t": "{0}: DÜŞÜŞ senaryosu tetiklendi", "trk_dn_b": "Saat {0} H1 mumu {1} seviyesinde, {2} altında kapandı.",
 "trk_next": " Sonraki hedef {0}.",
 "jst_pending": "Gerçekleşme bekleniyor", "jst_open": "Açık", "jst_missed": "İptal – gerçekleşmeden TP1'e ulaştı", "jst_expired": "Süresi doldu (24 saatte gerçekleşmedi)",
-"jst_tp2": "TP2'ye ulaştı", "jst_tp1_be": "TP1 + başa baş", "jst_sl": "Zarar durdu", "jst_timeout": "5 gün sonra kapandı", "jst_invalid": "Geçersiz", "jst_none": "İşlem yok"
+"jst_tp2": "TP2'ye ulaştı", "jst_tp1_be": "TP1 + başa baş", "jst_sl": "Zarar durdu", "jst_timeout": "5 gün sonra kapandı", "jst_invalid": "Geçersiz", "jst_none": "İşlem yok",
+"ad_label": "Reklam", "trk_limit_t": "Takip sınırına ulaşıldı", "trk_limit_s": "Ücretsiz olarak aynı anda {0} enstrümanın sinyallerini takip edebilirsiniz. 24 saat boyunca sınırsız takip için kısa bir reklam izleyin.", "trk_unlocked": "Sınırsız sinyal takibi 24 saatliğine açıldı"
 }

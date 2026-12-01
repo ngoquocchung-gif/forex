@@ -1,5 +1,9 @@
 package com.tradescope.app.ui.scanner
 
+import com.tradescope.app.ads.BannerAd
+import com.tradescope.app.ads.NativeAdCard
+import com.tradescope.app.ads.AdConfig
+import androidx.compose.foundation.lazy.itemsIndexed
 import com.tradescope.app.engine.t
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -144,9 +148,16 @@ fun ScannerScreen(nav: NavHostController, vm: ScannerViewModel = viewModel()) {
     var adMsg by remember { mutableStateOf<String?>(null) }
     val rewardedReady by AdManager.rewardedReady.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { vm.loadSignals() }
+    // Finished scan = natural break → frequency-capped interstitial before the user reads the results
+    var wasRunning by remember { mutableStateOf(false) }
+    LaunchedEffect(st.running) {
+        if (wasRunning && !st.running && st.rows.isNotEmpty()) AdManager.maybeShowInterstitial(ctx.findActivity()) {}
+        wasRunning = st.running
+    }
 
+    Column(Modifier.fillMaxSize().statusBarsPadding()) {
     LazyColumn(
-        Modifier.fillMaxSize().statusBarsPadding(),
+        Modifier.weight(1f),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -170,7 +181,7 @@ fun ScannerScreen(nav: NavHostController, vm: ScannerViewModel = viewModel()) {
                     Button(onClick = {
                         val act = ctx.findActivity() ?: return@Button
                         AdManager.showRewarded(act, onReward = {
-                            vm.store.unlockUntil = System.currentTimeMillis() + 2 * 3600_000L
+                            vm.store.unlockUntil = System.currentTimeMillis() + AdConfig.SCAN_UNLOCK_MS
                             unlocked = true
                         }, onUnavailable = { adMsg = t("ad_not_ready") })
                     }, modifier = Modifier.fillMaxWidth()) {
@@ -204,10 +215,18 @@ fun ScannerScreen(nav: NavHostController, vm: ScannerViewModel = viewModel()) {
             item {
                 Text(t("scan_results") + if (st.scanned > 0) " · ${Fmt.time(st.scanned)}" else "", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 6.dp))
             }
-            items(st.rows, key = { it.asset.symbol }) { r -> ResultRow(r.an) { nav.openAnalysis(ctx, r.asset) } }
+            itemsIndexed(st.rows, key = { _, r -> r.asset.symbol }) { i, r ->
+                Column {
+                    ResultRow(r.an) { nav.openAnalysis(ctx, r.asset) }
+                    if (AdConfig.nativeAt(i, 3, 6)) { Spacer(Modifier.height(10.dp)); NativeAdCard("scan_$i") }
+                }
+            }
         } else if (!st.running && st.signals.isEmpty()) {
             item { EmptyBox(t("scan_empty_t"), t("scan_empty_s")) }
+            item { NativeAdCard("scan_empty", media = true) }
         }
+    }
+    BannerAd()
     }
 }
 

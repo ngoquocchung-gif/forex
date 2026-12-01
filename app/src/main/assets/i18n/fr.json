@@ -122,7 +122,7 @@
 "data_sources": "Données : Yahoo Finance, Forex Factory, Google News",
 "clear_q": "Effacer le journal ?", "clear_msg": "Tout l'historique et les statistiques seront supprimés définitivement.",
 "about_title": "À propos de TradeScope",
-"about_body": "TradeScope analyse automatiquement tout actif (forex, métaux, énergie, indices, actions, crypto, agricoles) avec des règles techniques : structure de marché multi-UT (BOS/CHoCH), Order Blocks, FVG, liquidité, EMA/RSI/MACD, Market Profile, intermarché et statistiques historiques. Sans IA, sans compte.\n\nLes données proviennent gratuitement de Yahoo Finance (retard possible de quelques minutes), Forex Factory et Google News.\n\nÀ titre informatif uniquement, ce n'est pas un conseil en investissement. Le trading, surtout avec effet de levier, peut vous faire perdre tout votre capital.",
+"about_body": "TradeScope analyse automatiquement tout actif (forex, métaux, énergie, indices, actions, crypto, agricoles) avec des règles techniques : structure de marché multi-UT (BOS/CHoCH), Order Blocks, FVG, liquidité, EMA/RSI/MACD, Market Profile, intermarché et statistiques historiques. Sans compte.\n\nLes données proviennent gratuitement de Yahoo Finance (retard possible de quelques minutes), Forex Factory et Google News.\n\nÀ titre informatif uniquement, ce n'est pas un conseil en investissement. Le trading, surtout avec effet de levier, peut vous faire perdre tout votre capital.",
 "nt_news_t": "Annonce {0} imminente : {1}",
 "nt_news_b": "À {0}. Prévision {1}, précédent {2}. Envisagez de rester à l'écart 15 à 30 minutes autour de la publication.",
 "st_expand": "EXPANSION DU RANGE (au-delà de l'ADR20)", "st_squeeze": "CONSOLIDATION (range < 50 % de l'ADR20)", "st_normal": "Volatilité normale",
@@ -241,5 +241,6 @@
 "trk_dn_t": "{0} : scénario BAISSIER déclenché", "trk_dn_b": "La bougie H1 de {0} a clôturé à {1}, sous {2}.",
 "trk_next": " Prochain objectif {0}.",
 "jst_pending": "En attente d'exécution", "jst_open": "En cours", "jst_missed": "Annulé – TP1 atteint avant exécution", "jst_expired": "Expiré (non exécuté en 24 h)",
-"jst_tp2": "TP2 atteint", "jst_tp1_be": "TP1 + point mort", "jst_sl": "Stoppé", "jst_timeout": "Clôturé après 5 jours", "jst_invalid": "Invalide", "jst_none": "Pas de trade"
+"jst_tp2": "TP2 atteint", "jst_tp1_be": "TP1 + point mort", "jst_sl": "Stoppé", "jst_timeout": "Clôturé après 5 jours", "jst_invalid": "Invalide", "jst_none": "Pas de trade",
+"ad_label": "Annonce", "trk_limit_t": "Limite de suivi atteinte", "trk_limit_s": "Vous pouvez suivre gratuitement les signaux de {0} actifs à la fois. Regardez une courte annonce pour suivre un nombre illimité d'actifs pendant 24 heures.", "trk_unlocked": "Suivi illimité des signaux débloqué pour 24 heures"
 }

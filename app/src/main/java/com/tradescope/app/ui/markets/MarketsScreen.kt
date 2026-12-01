@@ -1,5 +1,8 @@
 package com.tradescope.app.ui.markets
 
+import com.tradescope.app.ads.NativeAdCard
+import com.tradescope.app.ads.AdConfig
+import androidx.compose.foundation.lazy.itemsIndexed
 import com.tradescope.app.engine.t
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -113,12 +116,18 @@ fun MarketsScreen(nav: NavHostController, vm: MarketsViewModel = viewModel()) {
                 if (list.isEmpty()) {
                     item { EmptyBox(t("empty_fav_t"), t("empty_fav_s")) }
                 }
-                items(list, key = { it.symbol }) { a ->
-                    AssetRow(
-                        a = a, q = st.quotes[a.symbol], failed = a.symbol in st.failed, fav = a.symbol in favs,
-                        onClick = { nav.openAnalysis(ctx, a) },
-                        onFav = { vm.store.toggleFavorite(a) },
-                    )
+                itemsIndexed(list, key = { _, a -> a.symbol }) { i, a ->
+                    Column {
+                        AssetRow(
+                            a = a, q = st.quotes[a.symbol], failed = a.symbol in st.failed, fav = a.symbol in favs,
+                            onClick = { nav.openAnalysis(ctx, a) },
+                            onFav = { vm.store.toggleFavorite(a) },
+                        )
+                        if (list.size >= 4 && AdConfig.nativeAt(i, 3, 8)) {
+                            Spacer(Modifier.height(10.dp))
+                            NativeAdCard("mk_${cat}_$i")
+                        }
+                    }
                 }
                 if (st.updated > 0) item {
                     Text(t("updated_at", Fmt.time(st.updated)),

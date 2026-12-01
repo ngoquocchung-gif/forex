@@ -122,7 +122,7 @@
 "data_sources": "データ：Yahoo Finance、Forex Factory、Google News",
 "clear_q": "履歴を削除しますか？", "clear_msg": "すべての履歴と成績が完全に削除されます。",
 "about_title": "TradeScope について",
-"about_body": "TradeScope はあらゆる銘柄（FX、金属、エネルギー、株価指数、株式、暗号資産、農産物）をテクニカルルールで自動分析します：マルチタイムフレームの相場構造（BOS/CHoCH）、Order Block、FVG、流動性、EMA/RSI/MACD、Market Profile、関連市場、過去統計。AI 不使用、アカウント不要。\n\nデータは Yahoo Finance（数分遅れる場合あり）、Forex Factory、Google News から無料で取得しています。\n\n情報提供のみを目的としており、投資助言ではありません。特にレバレッジ取引では資金をすべて失う可能性があります。",
+"about_body": "TradeScope はあらゆる銘柄（FX、金属、エネルギー、株価指数、株式、暗号資産、農産物）をテクニカルルールで自動分析します：マルチタイムフレームの相場構造（BOS/CHoCH）、Order Block、FVG、流動性、EMA/RSI/MACD、Market Profile、関連市場、過去統計。アカウント不要。\n\nデータは Yahoo Finance（数分遅れる場合あり）、Forex Factory、Google News から無料で取得しています。\n\n情報提供のみを目的としており、投資助言ではありません。特にレバレッジ取引では資金をすべて失う可能性があります。",
 "nt_news_t": "まもなく{0}の指標：{1}",
 "nt_news_b": "{0} 発表。予想 {1}、前回 {2}。発表前後 15〜30 分は取引を控えることを検討してください。",
 "st_expand": "レンジ拡大（ADR20 超え）", "st_squeeze": "保ち合い（値幅が ADR20 の 50% 未満）", "st_normal": "通常のボラティリティ",
@@ -241,5 +241,6 @@
 "trk_dn_t": "{0}：下落シナリオ発動", "trk_dn_b": "{0} の H1 足が {1} で確定（{2} より下）。",
 "trk_next": " 次の目標 {0}。",
 "jst_pending": "約定待ち", "jst_open": "保有中", "jst_missed": "取消 – 約定前に TP1 到達", "jst_expired": "期限切れ（24時間未約定）",
-"jst_tp2": "TP2 到達", "jst_tp1_be": "TP1＋建値決済", "jst_sl": "損切り", "jst_timeout": "5日後に決済", "jst_invalid": "無効", "jst_none": "取引なし"
+"jst_tp2": "TP2 到達", "jst_tp1_be": "TP1＋建値決済", "jst_sl": "損切り", "jst_timeout": "5日後に決済", "jst_invalid": "無効", "jst_none": "取引なし",
+"ad_label": "広告", "trk_limit_t": "監視数の上限に達しました", "trk_limit_s": "無料では同時に {0} 銘柄までシグナルを監視できます。短い広告を見ると24時間無制限に監視できます。", "trk_unlocked": "24時間シグナル監視が無制限になりました"
 }

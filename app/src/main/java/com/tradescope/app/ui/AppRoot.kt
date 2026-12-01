@@ -65,6 +65,7 @@ fun Context.findActivity(): Activity? {
 }
 
 fun openUrl(ctx: Context, url: String) {
+    AdManager.suppressNextAppOpen()
     runCatching { CustomTabsIntent.Builder().setShowTitle(true).build().launchUrl(ctx, Uri.parse(url)) }
 }
 

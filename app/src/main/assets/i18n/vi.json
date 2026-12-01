@@ -122,7 +122,7 @@
 "data_sources": "Dữ liệu: Yahoo Finance, Forex Factory, Google News",
 "clear_q": "Xóa nhật ký?", "clear_msg": "Toàn bộ lịch sử phân tích và thống kê hiệu quả sẽ bị xóa, không thể khôi phục.",
 "about_title": "Về TradeScope",
-"about_body": "TradeScope tự động phân tích mọi sản phẩm (Forex, kim loại, năng lượng, chỉ số, cổ phiếu, crypto, nông sản) bằng quy tắc kỹ thuật: cấu trúc thị trường đa khung (BOS/CHoCH), Order Block, FVG, thanh khoản, EMA/RSI/MACD, Market Profile, liên thị trường và thống kê lịch sử. Không dùng AI, không cần tài khoản.\n\nDữ liệu lấy miễn phí từ Yahoo Finance (có thể trễ vài phút), Forex Factory và Google News.\n\nChỉ mang tính tham khảo, không phải lời khuyên đầu tư. Giao dịch tài chính, đặc biệt có đòn bẩy, có thể khiến bạn mất toàn bộ vốn.",
+"about_body": "TradeScope tự động phân tích mọi sản phẩm (Forex, kim loại, năng lượng, chỉ số, cổ phiếu, crypto, nông sản) bằng quy tắc kỹ thuật: cấu trúc thị trường đa khung (BOS/CHoCH), Order Block, FVG, thanh khoản, EMA/RSI/MACD, Market Profile, liên thị trường và thống kê lịch sử. Không cần tài khoản.\n\nDữ liệu lấy miễn phí từ Yahoo Finance (có thể trễ vài phút), Forex Factory và Google News.\n\nChỉ mang tính tham khảo, không phải lời khuyên đầu tư. Giao dịch tài chính, đặc biệt có đòn bẩy, có thể khiến bạn mất toàn bộ vốn.",
 "nt_news_t": "Sắp có tin {0}: {1}",
 "nt_news_b": "Lúc {0}. Dự báo {1}, kỳ trước {2}. Cân nhắc đứng ngoài 15–30 phút quanh giờ ra tin.",
 "st_expand": "MỞ RỘNG BIÊN ĐỘ (đã vượt ADR20)", "st_squeeze": "TÍCH LŨY (biên độ < 50% ADR20)", "st_normal": "Biến động bình thường",
@@ -241,5 +241,6 @@
 "trk_dn_t": "{0}: kịch bản GIẢM kích hoạt", "trk_dn_b": "Nến H1 {0} đóng cửa {1}, dưới {2}.",
 "trk_next": " Mục tiêu tiếp theo {0}.",
 "jst_pending": "Chờ khớp", "jst_open": "Đang chạy", "jst_missed": "Hủy – chạm TP1 trước khi khớp", "jst_expired": "Hết hạn (không khớp 24h)",
-"jst_tp2": "Chốt TP2", "jst_tp1_be": "TP1 + hòa vốn", "jst_sl": "Dừng lỗ", "jst_timeout": "Đóng sau 5 ngày", "jst_invalid": "Không hợp lệ", "jst_none": "Không có lệnh"
+"jst_tp2": "Chốt TP2", "jst_tp1_be": "TP1 + hòa vốn", "jst_sl": "Dừng lỗ", "jst_timeout": "Đóng sau 5 ngày", "jst_invalid": "Không hợp lệ", "jst_none": "Không có lệnh",
+"ad_label": "Quảng cáo", "trk_limit_t": "Đã đạt giới hạn theo dõi", "trk_limit_s": "Bạn được theo dõi tín hiệu miễn phí cho {0} sản phẩm cùng lúc. Xem 1 quảng cáo ngắn để theo dõi không giới hạn trong 24 giờ.", "trk_unlocked": "Đã mở khóa theo dõi tín hiệu không giới hạn trong 24 giờ"
 }

@@ -173,6 +173,12 @@ class Store(ctx: Context) {
 
     val unlocked: Boolean get() = System.currentTimeMillis() < unlockUntil
 
+    /** Rewarded unlock: unlimited signal tracking. */
+    var trackUnlockUntil: Long
+        get() = prefs.getLong("trackUnlockUntil", 0)
+        set(v) { prefs.edit().putLong("trackUnlockUntil", v).apply() }
+    val trackUnlocked: Boolean get() = System.currentTimeMillis() < trackUnlockUntil
+
     var analysisCount: Int
         get() = prefs.getInt("analysisCount", 0)
         set(v) { prefs.edit().putInt("analysisCount", v).apply() }

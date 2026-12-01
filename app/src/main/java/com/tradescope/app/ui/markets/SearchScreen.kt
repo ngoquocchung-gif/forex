@@ -1,5 +1,9 @@
 package com.tradescope.app.ui.markets
 
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Spacer
+import com.tradescope.app.ads.NativeAdCard
+import androidx.compose.foundation.lazy.itemsIndexed
 import com.tradescope.app.engine.t
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -85,19 +89,21 @@ fun SearchScreen(nav: NavHostController, vm: MarketsViewModel = viewModel()) {
                     t("search_info"),
                     color = Ts.c.muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 16.dp),
                 )
+                NativeAdCard("search_idle", Modifier.padding(top = 20.dp), media = true)
             }
         }
         LazyColumn(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            items(hits, key = { it.symbol }) { a ->
+            itemsIndexed(hits, key = { _, a -> a.symbol }) { i, a ->
                 Column {
                     AssetRow(a, st.quotes[a.symbol], a.symbol in st.failed, a.symbol in favs,
                         onClick = { nav.openAnalysis(ctx, a) }, onFav = { vm.store.toggleFavorite(a) })
                     Row(Modifier.padding(start = 66.dp, top = 4.dp)) {
                         SmallTag(a.type.label, Ts.c.brand)
                     }
+                    if (hits.size >= 5 && i == 3) { Spacer(Modifier.height(10.dp)); NativeAdCard("search_hits") }
                 }
             }
             if (q.isNotBlank() && hits.isEmpty() && !searching) {

@@ -28,6 +28,9 @@ android {
         buildConfigField("String", "ADMOB_BANNER_ID", "\"${prop("ADMOB_BANNER_ID")}\"")
         buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\"${prop("ADMOB_INTERSTITIAL_ID")}\"")
         buildConfigField("String", "ADMOB_REWARDED_ID", "\"${prop("ADMOB_REWARDED_ID")}\"")
+        buildConfigField("String", "ADMOB_APP_OPEN_ID", "\"${prop("ADMOB_APP_OPEN_ID")}\"")
+        buildConfigField("String", "ADMOB_NATIVE_ID", "\"${prop("ADMOB_NATIVE_ID")}\"")
+        buildConfigField("String", "ADMOB_COLLAPSIBLE_ID", "\"${prop("ADMOB_COLLAPSIBLE_ID")}\"")
         buildConfigField("String", "PRIVACY_POLICY_URL", "\"${prop("PRIVACY_POLICY_URL")}\"")
     }
 

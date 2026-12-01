@@ -1,5 +1,10 @@
 package com.tradescope.app.ui.analysis
 
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.AlertDialog
+import com.tradescope.app.ads.NativeAdCard
+import com.tradescope.app.ads.AdManager
+import com.tradescope.app.ads.AdConfig
 import com.tradescope.app.engine.t
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -107,6 +112,19 @@ fun AnalysisScreen(symbol: String, nav: NavHostController) {
     val scope = rememberCoroutineScope()
     var calcPlan by remember { mutableStateOf<Plan?>(null) }
     val isTracked = a.symbol in tracked
+    var askTrackUnlock by remember { mutableStateOf(false) }
+    val rewardedReady by AdManager.rewardedReady.collectAsStateWithLifecycle()
+
+    fun applyTrack(on: Boolean) {
+        vm.setTracking(on)
+        if (on) (ctx.findActivity() as? MainActivity)?.requestNotificationPermission()
+        scope.launch { snack.showSnackbar(if (on) t("track_on") else t("track_off", a.name)) }
+    }
+    // Free users track a few assets; watching a rewarded ad unlocks unlimited tracking for 24 h.
+    val requestTrack: (Boolean) -> Unit = { on ->
+        if (on && !isTracked && tracked.size >= AdConfig.FREE_TRACK_LIMIT && !vm.store.trackUnlocked) askTrackUnlock = true
+        else applyTrack(on)
+    }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -128,12 +146,7 @@ fun AnalysisScreen(symbol: String, nav: NavHostController) {
                 actions = {
                     IconButton(onClick = {
                         if (st.analysis == null) return@IconButton
-                        val on = !isTracked
-                        vm.setTracking(on)
-                        if (on) (ctx.findActivity() as? MainActivity)?.requestNotificationPermission()
-                        scope.launch {
-                            snack.showSnackbar(if (on) t("track_on") else t("track_off", a.name))
-                        }
+                        requestTrack(!isTracked)
                     }) {
                         Icon(if (isTracked) Icons.Rounded.NotificationsActive else Icons.Rounded.NotificationsNone, t("track_signal"),
                             tint = if (isTracked) Ts.c.brand else MaterialTheme.colorScheme.onSurface)
@@ -154,16 +167,30 @@ fun AnalysisScreen(symbol: String, nav: NavHostController) {
                     st.loading && an == null -> LoadingBox(t("analyzing", a.name))
                     an == null -> ErrorBox(st.error ?: t("analysis_failed"), onRetry = { vm.load() })
                     else -> AnalysisContent(an, st.data, st, isTracked,
-                        onTrack = { on ->
-                            vm.setTracking(on)
-                            if (on) (ctx.findActivity() as? MainActivity)?.requestNotificationPermission()
-                        },
+                        onTrack = requestTrack,
                         onCalc = { calcPlan = it })
                 }
             }
-            BannerAd()
+            BannerAd(collapsible = true)
         }
     }
+    if (askTrackUnlock) AlertDialog(
+        onDismissRequest = { askTrackUnlock = false },
+        title = { Text(t("trk_limit_t")) },
+        text = { Text(t("trk_limit_s", AdConfig.FREE_TRACK_LIMIT)) },
+        confirmButton = {
+            TextButton(onClick = {
+                askTrackUnlock = false
+                val act = ctx.findActivity() ?: return@TextButton
+                AdManager.showRewarded(act, onReward = {
+                    vm.store.trackUnlockUntil = System.currentTimeMillis() + AdConfig.TRACK_UNLOCK_MS
+                    applyTrack(true)
+                    scope.launch { snack.showSnackbar(t("trk_unlocked")) }
+                }, onUnavailable = { scope.launch { snack.showSnackbar(t("ad_not_ready")) } })
+            }) { Text(if (rewardedReady) t("watch_unlock") else t("ad_loading")) }
+        },
+        dismissButton = { TextButton(onClick = { askTrackUnlock = false }) { Text(t("cancel")) } },
+    )
     calcPlan?.let { p -> PositionSizeDialog(a, p, vm.store) { calcPlan = null } }
 }
 
@@ -187,6 +214,7 @@ private fun AnalysisContent(
         item { VerdictCard(an) }
         item { PlanCard(an, tracked, onTrack, onCalc) }
         item { ScenarioCard(an) }
+        item { NativeAdCard("an_mid_${an.asset.symbol}", media = true) }
         item {
             PillRow(listOf(t("tab_overview"), t("tab_score"), t("tab_mtf"), t("tab_levels"), t("tab_stats"), t("tab_risk"), t("tab_news")), tab, { tab = it },
                 Modifier.padding(top = 4.dp))
@@ -200,6 +228,7 @@ private fun AnalysisContent(
             5 -> riskTab(an)
             else -> newsTab(an, st)
         }
+        item { NativeAdCard("an_end_${an.asset.symbol}") }
         item { Disclaimer() }
     }
 }

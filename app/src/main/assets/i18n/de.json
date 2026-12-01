@@ -122,7 +122,7 @@
 "data_sources": "Daten: Yahoo Finance, Forex Factory, Google News",
 "clear_q": "Journal löschen?", "clear_msg": "Der gesamte Verlauf und alle Statistiken werden dauerhaft gelöscht.",
 "about_title": "Über TradeScope",
-"about_body": "TradeScope analysiert automatisch jedes Instrument (Forex, Metalle, Energie, Indizes, Aktien, Krypto, Agrar) mit technischen Regeln: Multi-Timeframe-Marktstruktur (BOS/CHoCH), Order Blocks, FVGs, Liquidität, EMA/RSI/MACD, Market Profile, Intermarket und historische Statistik. Keine KI, kein Konto nötig.\n\nDie Daten stammen kostenlos von Yahoo Finance (ggf. einige Minuten verzögert), Forex Factory und Google News.\n\nNur zur Information, keine Anlageberatung. Finanzhandel, besonders mit Hebel, kann zum Verlust des gesamten Kapitals führen.",
+"about_body": "TradeScope analysiert automatisch jedes Instrument (Forex, Metalle, Energie, Indizes, Aktien, Krypto, Agrar) mit technischen Regeln: Multi-Timeframe-Marktstruktur (BOS/CHoCH), Order Blocks, FVGs, Liquidität, EMA/RSI/MACD, Market Profile, Intermarket und historische Statistik. Kein Konto nötig.\n\nDie Daten stammen kostenlos von Yahoo Finance (ggf. einige Minuten verzögert), Forex Factory und Google News.\n\nNur zur Information, keine Anlageberatung. Finanzhandel, besonders mit Hebel, kann zum Verlust des gesamten Kapitals führen.",
 "nt_news_t": "Bald {0}-News: {1}",
 "nt_news_b": "Um {0}. Prognose {1}, vorher {2}. Erwäge, 15–30 Minuten um die Veröffentlichung herum nicht zu handeln.",
 "st_expand": "SPANNENAUSWEITUNG (über ADR20)", "st_squeeze": "KONSOLIDIERUNG (Spanne < 50 % von ADR20)", "st_normal": "Normale Volatilität",
@@ -241,5 +241,6 @@
 "trk_dn_t": "{0}: BÄRISCHES Szenario ausgelöst", "trk_dn_b": "H1-Kerze {0} schloss bei {1}, unter {2}.",
 "trk_next": " Nächstes Ziel {0}.",
 "jst_pending": "Wartet auf Ausführung", "jst_open": "Läuft", "jst_missed": "Storniert – TP1 vor Ausführung erreicht", "jst_expired": "Abgelaufen (24 Std. ohne Ausführung)",
-"jst_tp2": "TP2 erreicht", "jst_tp1_be": "TP1 + Einstand", "jst_sl": "Ausgestoppt", "jst_timeout": "Nach 5 Tagen geschlossen", "jst_invalid": "Ungültig", "jst_none": "Kein Trade"
+"jst_tp2": "TP2 erreicht", "jst_tp1_be": "TP1 + Einstand", "jst_sl": "Ausgestoppt", "jst_timeout": "Nach 5 Tagen geschlossen", "jst_invalid": "Ungültig", "jst_none": "Kein Trade",
+"ad_label": "Anzeige", "trk_limit_t": "Tracking-Limit erreicht", "trk_limit_s": "Kostenlos kannst du Signale für {0} Werte gleichzeitig verfolgen. Sieh dir eine kurze Anzeige an, um 24 Stunden lang unbegrenzt viele Werte zu verfolgen.", "trk_unlocked": "Unbegrenztes Signal-Tracking für 24 Stunden freigeschaltet"
 }

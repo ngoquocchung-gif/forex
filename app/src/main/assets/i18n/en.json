@@ -122,7 +122,7 @@
 "data_sources": "Data: Yahoo Finance, Forex Factory, Google News",
 "clear_q": "Clear journal?", "clear_msg": "All analysis history and performance stats will be deleted permanently.",
 "about_title": "About TradeScope",
-"about_body": "TradeScope automatically analyzes any instrument (forex, metals, energy, indices, stocks, crypto, agriculture) with technical rules: multi-timeframe market structure (BOS/CHoCH), Order Blocks, FVGs, liquidity, EMA/RSI/MACD, Market Profile, intermarket and historical statistics. No AI, no account needed.\n\nData comes free from Yahoo Finance (may be delayed by a few minutes), Forex Factory and Google News.\n\nFor information only, not investment advice. Financial trading, especially with leverage, can cause you to lose all your capital.",
+"about_body": "TradeScope automatically analyzes any instrument (forex, metals, energy, indices, stocks, crypto, agriculture) with technical rules: multi-timeframe market structure (BOS/CHoCH), Order Blocks, FVGs, liquidity, EMA/RSI/MACD, Market Profile, intermarket and historical statistics. No account needed.\n\nData comes free from Yahoo Finance (may be delayed by a few minutes), Forex Factory and Google News.\n\nFor information only, not investment advice. Financial trading, especially with leverage, can cause you to lose all your capital.",
 "nt_news_t": "{0} news soon: {1}",
 "nt_news_b": "At {0}. Forecast {1}, previous {2}. Consider staying out 15–30 minutes around the release.",
 "st_expand": "RANGE EXPANSION (beyond ADR20)", "st_squeeze": "CONSOLIDATION (range < 50% of ADR20)", "st_normal": "Normal volatility",
@@ -241,5 +241,6 @@
 "trk_dn_t": "{0}: BEARISH scenario triggered", "trk_dn_b": "H1 candle {0} closed at {1}, below {2}.",
 "trk_next": " Next target {0}.",
 "jst_pending": "Awaiting fill", "jst_open": "Running", "jst_missed": "Cancelled – hit TP1 before fill", "jst_expired": "Expired (no fill in 24 h)",
-"jst_tp2": "TP2 hit", "jst_tp1_be": "TP1 + breakeven", "jst_sl": "Stopped out", "jst_timeout": "Closed after 5 days", "jst_invalid": "Invalid", "jst_none": "No trade"
+"jst_tp2": "TP2 hit", "jst_tp1_be": "TP1 + breakeven", "jst_sl": "Stopped out", "jst_timeout": "Closed after 5 days", "jst_invalid": "Invalid", "jst_none": "No trade",
+"ad_label": "Ad", "trk_limit_t": "Tracking limit reached", "trk_limit_s": "Free users can track signals for {0} assets at a time. Watch a short ad to track unlimited assets for 24 hours.", "trk_unlocked": "Unlimited signal tracking unlocked for 24 hours"
 }

@@ -2,7 +2,7 @@
 
 Chuyển thể từ **eurusd_free_bot v3.5** (Telegram) sang app Android viết bằng Kotlin và Jetpack Compose (Material 3).
 App phân tích **mọi sản phẩm**: Forex, kim loại, năng lượng, chỉ số, cổ phiếu (Mỹ và Việt Nam, đuôi `.VN`), crypto, nông sản, ETF. Người dùng tìm được bất kỳ mã nào có trên Yahoo Finance.
-App **không dùng AI và không cần API key**. Toàn bộ dữ liệu lấy miễn phí từ Internet.
+App không cần API key. Toàn bộ dữ liệu lấy miễn phí từ Internet.
 
 ## 1. Lấy logic gì từ bot
 
@@ -42,19 +42,32 @@ Giá Yahoo có thể trễ vài phút. App ghi rõ điều này trong phần mi�
 
 ## 4. Kiếm tiền bằng quảng cáo (AdMob)
 
-| Loại | Vị trí | Tần suất |
+App dùng đủ 6 dạng quảng cáo AdMob. Dạng nào cũng có giới hạn tần suất, để vừa thu nhiều vừa không làm người dùng bỏ app. Người dùng ở lại lâu mới là nguồn thu lớn nhất.
+
+| Dạng | Vị trí | Tần suất / giới hạn |
 |---|---|---|
-| Banner thích ứng | Cuối màn Thị trường, Phân tích, Lịch & Tin | Luôn hiện |
-| Interstitial | Khi mở màn phân tích | 3 lần mở thì hiện 1 lần, cách nhau ít nhất 90 giây (`AdManager.EVERY_N`, `MIN_GAP_MS`) |
-| Rewarded | Mở khóa "Quét toàn thị trường" | 2 giờ mỗi lần xem |
+| Banner thích ứng | Cuối màn Thị trường, Tín hiệu, Lịch & Tin, Cá nhân | Luôn hiện; ẩn hẳn nếu không tải được (không để khoảng trống) |
+| Banner thu gọn (collapsible) | Cuối màn Phân tích | Dạng mở rộng tối đa 1 lần/3 phút, các lần khác là banner thường. eCPM cao hơn banner thường |
+| Native (quảng cáo dạng thẻ, có nhãn "Quảng cáo") | Trong danh sách Thị trường (sau dòng 3, rồi mỗi 8 dòng), kết quả quét (mỗi 6), Tin tức (mỗi 5, có ảnh/video), Lịch kinh tế (giữa các ngày), Nhật ký, Tìm kiếm, giữa và cuối màn Phân tích | Mỗi vị trí giữ 1 quảng cáo tối đa 55 phút |
+| App open | Khi người dùng quay lại app sau ≥ 30 giây; khi mở app (từ lần thứ 2) | Cách nhau ≥ 20 phút; không hiện khi vừa quay lại từ trang tin tức hay sau khi bấm quảng cáo |
+| Interstitial | Khi mở phân tích, khi quét xong | 2 lần thì hiện 1; cách nhau ≥ 60 giây; không hiện trong 30 giây đầu phiên; tối đa 30 lần/ngày |
+| Rewarded (người dùng tự chọn xem) | Mở khóa "Quét toàn thị trường" (2 giờ); theo dõi tín hiệu quá 2 sản phẩm (không giới hạn 24 giờ) | Theo yêu cầu |
+
+Giữa 2 quảng cáo toàn màn hình bất kỳ luôn cách nhau ít nhất 45 giây. Mọi con số trên nằm trong `AdConfig` (file `ads/AdManager.kt`). Khi đã có số liệu thật, bạn có thể chỉnh để tăng hay giảm mức dày quảng cáo.
 
 App có sẵn form đồng ý GDPR/UMP. Form này bắt buộc nếu bạn có người dùng ở EU/UK.
 
 **Trước khi phát hành:**
-1. Tạo app và 3 ad unit (Banner, Interstitial, Rewarded) trong AdMob.
-2. Thay 4 ID trong `gradle.properties` (`ADMOB_APP_ID`, `ADMOB_BANNER_ID`, `ADMOB_INTERSTITIAL_ID`, `ADMOB_REWARDED_ID`). Mặc định đang là **ID thử nghiệm** của Google. Đừng tự bấm quảng cáo thật của mình, vì làm vậy có thể bị khóa tài khoản AdMob.
-3. Trong AdMob, vào **Privacy & messaging** và tạo thông báo GDPR.
-4. Đặt file `app-ads.txt` trên website của bạn (website khai báo trên Google Play).
+1. Trong AdMob, tạo app và 6 ad unit: Banner, Banner (dùng cho banner thu gọn; có thể dùng chung ID banner), Interstitial, Rewarded, App open, Native advanced.
+2. Thay ID trong `gradle.properties`: `ADMOB_APP_ID`, `ADMOB_BANNER_ID`, `ADMOB_COLLAPSIBLE_ID`, `ADMOB_INTERSTITIAL_ID`, `ADMOB_REWARDED_ID`, `ADMOB_APP_OPEN_ID`, `ADMOB_NATIVE_ID`. Mặc định đang là **ID thử nghiệm** của Google. Đừng tự bấm quảng cáo thật của mình, vì làm vậy có thể bị khóa tài khoản AdMob.
+3. Trong AdMob, vào **Privacy & messaging** và tạo thông báo GDPR (và thông báo US states nếu có người dùng Mỹ).
+4. **Bắt buộc**: đặt file `app-ads.txt` trên website khai báo ở Google Play. Thiếu file này, nhiều nhà quảng cáo không mua và doanh thu giảm mạnh.
+
+**Tăng doanh thu thêm (không cần sửa code nhiều):**
+- **Banner**: trong AdMob, để chế độ làm mới "Google optimized" (hoặc 60 giây).
+- **Mediation**: bật AdMob Mediation, thêm Meta Audience Network, AppLovin, Unity Ads, Liftoff… Nhiều mạng cùng đấu giá thì eCPM và tỷ lệ lấp đầy cao hơn, thường tăng 20–50% doanh thu. Mỗi mạng cần thêm 1 dòng `implementation` adapter vào `app/build.gradle.kts`.
+- **Đa ngôn ngữ**: app đã hỗ trợ 18 ngôn ngữ, nên hãy dịch trang Play Store sang tiếng Anh. Người dùng ở Mỹ, Anh, Đức, Nhật, Úc, Canada có eCPM cao gấp nhiều lần.
+- Theo dõi **eCPM theo định dạng** trong AdMob. Định dạng nào thấp mà làm phiền thì giảm, định dạng nào cao (native, rewarded) thì tăng.
 
 ## 5. Build và chạy
 

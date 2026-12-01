@@ -1,5 +1,9 @@
 package com.tradescope.app.ui.profile
 
+import com.tradescope.app.ads.BannerAd
+import com.tradescope.app.ads.NativeAdCard
+import com.tradescope.app.ads.AdConfig
+import androidx.compose.foundation.lazy.itemsIndexed
 import com.tradescope.app.engine.t
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -136,8 +140,9 @@ fun ProfileScreen(nav: NavHostController, vm: ProfileViewModel = viewModel()) {
     var showLang by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { vm.load(); vm.grade() }
 
+    Column(Modifier.fillMaxSize().statusBarsPadding()) {
     LazyColumn(
-        Modifier.fillMaxSize().statusBarsPadding(),
+        Modifier.weight(1f),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -173,8 +178,12 @@ fun ProfileScreen(nav: NavHostController, vm: ProfileViewModel = viewModel()) {
         if (st.entries.isEmpty()) item {
             Text(t("journal_empty"), color = Ts.c.muted, style = MaterialTheme.typography.bodySmall)
         }
-        items(st.entries.take(50), key = { it.id }) { e ->
-            JournalRow(e) { vm.store.asset(e.symbol)?.let { nav.openAnalysis(ctx, it) } }
+        if (st.entries.size < 2) item { NativeAdCard("journal_top") }
+        itemsIndexed(st.entries.take(50), key = { _, e -> e.id }) { i, e ->
+            Column {
+                JournalRow(e) { vm.store.asset(e.symbol)?.let { nav.openAnalysis(ctx, it) } }
+                if (AdConfig.nativeAt(i, 2, 10)) { Spacer(Modifier.height(12.dp)); NativeAdCard("journal_$i") }
+            }
         }
         item { Text(t("settings"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp)) }
         item {
@@ -221,6 +230,8 @@ fun ProfileScreen(nav: NavHostController, vm: ProfileViewModel = viewModel()) {
             Text("TradeScope ${BuildConfig.VERSION_NAME} · " + t("data_sources"),
                 style = MaterialTheme.typography.labelSmall, color = Ts.c.muted, modifier = Modifier.fillMaxWidth().padding(8.dp))
         }
+    }
+    BannerAd()
     }
 
     if (confirmClear) AlertDialog(

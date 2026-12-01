@@ -19,7 +19,7 @@ import kotlin.math.roundToInt
 
 /**
  * Bộ phân tích – chuyển thể từ engine.py của eurusd_free_bot v3.5 và tổng quát hóa cho mọi loại tài sản.
- * Không dùng AI, chỉ dùng quy tắc + dữ liệu giá miễn phí.
+ * Chỉ dùng quy tắc + dữ liệu giá miễn phí.
  */
 object Analyzer {
 

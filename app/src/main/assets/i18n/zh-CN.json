@@ -122,7 +122,7 @@
 "data_sources": "数据：Yahoo Finance、Forex Factory、Google News",
 "clear_q": "清除记录？", "clear_msg": "所有历史记录和表现统计将被永久删除。",
 "about_title": "关于 TradeScope",
-"about_body": "TradeScope 使用技术规则自动分析任意品种（外汇、金属、能源、指数、股票、加密货币、农产品）：多周期市场结构（BOS/CHoCH）、Order Block、FVG、流动性、EMA/RSI/MACD、Market Profile、相关市场及历史统计。不使用 AI，无需注册账户。\n\n数据免费来自 Yahoo Finance（可能延迟几分钟）、Forex Factory 和 Google News。\n\n仅供参考，不构成投资建议。交易，尤其是杠杆交易，可能导致你损失全部资金。",
+"about_body": "TradeScope 使用技术规则自动分析任意品种（外汇、金属、能源、指数、股票、加密货币、农产品）：多周期市场结构（BOS/CHoCH）、Order Block、FVG、流动性、EMA/RSI/MACD、Market Profile、相关市场及历史统计。无需注册账户。\n\n数据免费来自 Yahoo Finance（可能延迟几分钟）、Forex Factory 和 Google News。\n\n仅供参考，不构成投资建议。交易，尤其是杠杆交易，可能导致你损失全部资金。",
 "nt_news_t": "即将公布 {0} 数据：{1}",
 "nt_news_b": "{0} 公布。预期 {1}，前值 {2}。建议在公布前后 15–30 分钟暂停交易。",
 "st_expand": "波动扩张（超过 ADR20）", "st_squeeze": "收敛整理（波幅 < ADR20 的 50%）", "st_normal": "正常波动",
@@ -241,5 +241,6 @@
 "trk_dn_t": "{0}：下跌情景触发", "trk_dn_b": "{0} 的 H1 K线收于 {1}，低于 {2}。",
 "trk_next": " 下一目标 {0}。",
 "jst_pending": "等待成交", "jst_open": "持仓中", "jst_missed": "取消 – 成交前已到 TP1", "jst_expired": "过期（24 小时未成交）",
-"jst_tp2": "到达 TP2", "jst_tp1_be": "TP1 + 保本", "jst_sl": "止损", "jst_timeout": "5 天后平仓", "jst_invalid": "无效", "jst_none": "无交易"
+"jst_tp2": "到达 TP2", "jst_tp1_be": "TP1 + 保本", "jst_sl": "止损", "jst_timeout": "5 天后平仓", "jst_invalid": "无效", "jst_none": "无交易",
+"ad_label": "广告", "trk_limit_t": "已达跟踪上限", "trk_limit_s": "免费用户可同时跟踪 {0} 个品种的信号。观看一段短广告，即可在 24 小时内无限跟踪。", "trk_unlocked": "已解锁 24 小时无限信号跟踪"
 }

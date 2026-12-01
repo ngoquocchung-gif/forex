@@ -122,7 +122,7 @@
 "data_sources": "資料：Yahoo Finance、Forex Factory、Google News",
 "clear_q": "清除紀錄？", "clear_msg": "所有歷史紀錄與績效統計將被永久刪除。",
 "about_title": "關於 TradeScope",
-"about_body": "TradeScope 以技術規則自動分析任何商品（外匯、金屬、能源、指數、股票、加密貨幣、農產品）：多週期市場結構（BOS/CHoCH）、Order Block、FVG、流動性、EMA/RSI/MACD、Market Profile、相關市場與歷史統計。不使用 AI，不需註冊帳號。\n\n資料免費取自 Yahoo Finance（可能延遲幾分鐘）、Forex Factory 與 Google News。\n\n僅供參考，不構成投資建議。交易，尤其是槓桿交易，可能讓你損失全部資金。",
+"about_body": "TradeScope 以技術規則自動分析任何商品（外匯、金屬、能源、指數、股票、加密貨幣、農產品）：多週期市場結構（BOS/CHoCH）、Order Block、FVG、流動性、EMA/RSI/MACD、Market Profile、相關市場與歷史統計。不需註冊帳號。\n\n資料免費取自 Yahoo Finance（可能延遲幾分鐘）、Forex Factory 與 Google News。\n\n僅供參考，不構成投資建議。交易，尤其是槓桿交易，可能讓你損失全部資金。",
 "nt_news_t": "即將公布 {0} 數據：{1}",
 "nt_news_b": "{0} 公布。預期 {1}，前值 {2}。建議在公布前後 15–30 分鐘暫停交易。",
 "st_expand": "波動擴張（超過 ADR20）", "st_squeeze": "收斂整理（波幅 < ADR20 的 50%）", "st_normal": "正常波動",
@@ -241,5 +241,6 @@
 "trk_dn_t": "{0}：下跌情境觸發", "trk_dn_b": "{0} 的 H1 K棒收在 {1}，低於 {2}。",
 "trk_next": " 下一目標 {0}。",
 "jst_pending": "等待成交", "jst_open": "持倉中", "jst_missed": "取消 – 成交前已到 TP1", "jst_expired": "過期（24 小時未成交）",
-"jst_tp2": "到達 TP2", "jst_tp1_be": "TP1 + 保本", "jst_sl": "停損", "jst_timeout": "5 天後平倉", "jst_invalid": "無效", "jst_none": "沒有交易"
+"jst_tp2": "到達 TP2", "jst_tp1_be": "TP1 + 保本", "jst_sl": "停損", "jst_timeout": "5 天後平倉", "jst_invalid": "無效", "jst_none": "沒有交易",
+"ad_label": "廣告", "trk_limit_t": "已達追蹤上限", "trk_limit_s": "免費使用者可同時追蹤 {0} 個商品的訊號。觀看一段短廣告，即可在 24 小時內無限追蹤。", "trk_unlocked": "已解鎖 24 小時無限訊號追蹤"
 }

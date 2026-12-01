@@ -122,7 +122,7 @@
 "data_sources": "Data: Yahoo Finance, Forex Factory, Google News",
 "clear_q": "Hapus jurnal?", "clear_msg": "Seluruh riwayat dan statistik akan dihapus permanen.",
 "about_title": "Tentang TradeScope",
-"about_body": "TradeScope menganalisis otomatis instrumen apa pun (forex, logam, energi, indeks, saham, kripto, pertanian) dengan aturan teknikal: struktur pasar multi-timeframe (BOS/CHoCH), Order Block, FVG, likuiditas, EMA/RSI/MACD, Market Profile, antarpasar, dan statistik historis. Tanpa AI, tanpa akun.\n\nData diambil gratis dari Yahoo Finance (bisa tertunda beberapa menit), Forex Factory, dan Google News.\n\nHanya untuk informasi, bukan saran investasi. Trading, terutama dengan leverage, dapat membuat Anda kehilangan seluruh modal.",
+"about_body": "TradeScope menganalisis otomatis instrumen apa pun (forex, logam, energi, indeks, saham, kripto, pertanian) dengan aturan teknikal: struktur pasar multi-timeframe (BOS/CHoCH), Order Block, FVG, likuiditas, EMA/RSI/MACD, Market Profile, antarpasar, dan statistik historis. Tanpa akun.\n\nData diambil gratis dari Yahoo Finance (bisa tertunda beberapa menit), Forex Factory, dan Google News.\n\nHanya untuk informasi, bukan saran investasi. Trading, terutama dengan leverage, dapat membuat Anda kehilangan seluruh modal.",
 "nt_news_t": "Segera berita {0}: {1}",
 "nt_news_b": "Pukul {0}. Perkiraan {1}, sebelumnya {2}. Pertimbangkan untuk tidak trading 15–30 menit di sekitar rilis.",
 "st_expand": "RENTANG MELEBAR (melewati ADR20)", "st_squeeze": "KONSOLIDASI (rentang < 50% ADR20)", "st_normal": "Volatilitas normal",
@@ -241,5 +241,6 @@
 "trk_dn_t": "{0}: skenario TURUN aktif", "trk_dn_b": "Candle H1 pukul {0} ditutup di {1}, di bawah {2}.",
 "trk_next": " Target berikutnya {0}.",
 "jst_pending": "Menunggu eksekusi", "jst_open": "Berjalan", "jst_missed": "Batal – menyentuh TP1 sebelum tereksekusi", "jst_expired": "Kedaluwarsa (tidak tereksekusi dalam 24 jam)",
-"jst_tp2": "TP2 tercapai", "jst_tp1_be": "TP1 + impas", "jst_sl": "Kena stop loss", "jst_timeout": "Ditutup setelah 5 hari", "jst_invalid": "Tidak valid", "jst_none": "Tanpa transaksi"
+"jst_tp2": "TP2 tercapai", "jst_tp1_be": "TP1 + impas", "jst_sl": "Kena stop loss", "jst_timeout": "Ditutup setelah 5 hari", "jst_invalid": "Tidak valid", "jst_none": "Tanpa transaksi",
+"ad_label": "Iklan", "trk_limit_t": "Batas pemantauan tercapai", "trk_limit_s": "Gratis, Anda bisa memantau sinyal {0} instrumen sekaligus. Tonton iklan singkat untuk memantau tanpa batas selama 24 jam.", "trk_unlocked": "Pemantauan sinyal tanpa batas dibuka selama 24 jam"
 }

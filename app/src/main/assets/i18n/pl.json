@@ -122,7 +122,7 @@
 "data_sources": "Dane: Yahoo Finance, Forex Factory, Google News",
 "clear_q": "Wyczyścić dziennik?", "clear_msg": "Cała historia i statystyki zostaną trwale usunięte.",
 "about_title": "O TradeScope",
-"about_body": "TradeScope automatycznie analizuje dowolny instrument (forex, metale, energia, indeksy, akcje, krypto, surowce rolne) według reguł technicznych: struktura rynku na wielu interwałach (BOS/CHoCH), Order Blocki, FVG, płynność, EMA/RSI/MACD, Market Profile, intermarket i statystyki historyczne. Bez AI, bez konta.\n\nDane pochodzą bezpłatnie z Yahoo Finance (mogą być opóźnione o kilka minut), Forex Factory i Google News.\n\nWyłącznie w celach informacyjnych, nie stanowi porady inwestycyjnej. Handel, zwłaszcza z dźwignią, może spowodować utratę całego kapitału.",
+"about_body": "TradeScope automatycznie analizuje dowolny instrument (forex, metale, energia, indeksy, akcje, krypto, surowce rolne) według reguł technicznych: struktura rynku na wielu interwałach (BOS/CHoCH), Order Blocki, FVG, płynność, EMA/RSI/MACD, Market Profile, intermarket i statystyki historyczne. Bez konta.\n\nDane pochodzą bezpłatnie z Yahoo Finance (mogą być opóźnione o kilka minut), Forex Factory i Google News.\n\nWyłącznie w celach informacyjnych, nie stanowi porady inwestycyjnej. Handel, zwłaszcza z dźwignią, może spowodować utratę całego kapitału.",
 "nt_news_t": "Wkrótce dane {0}: {1}",
 "nt_news_b": "O {0}. Prognoza {1}, poprzednio {2}. Rozważ pozostanie poza rynkiem 15–30 minut wokół publikacji.",
 "st_expand": "ROZSZERZENIE ZAKRESU (powyżej ADR20)", "st_squeeze": "KONSOLIDACJA (zakres < 50% ADR20)", "st_normal": "Normalna zmienność",
@@ -241,5 +241,6 @@
 "trk_dn_t": "{0}: aktywowany scenariusz SPADKOWY", "trk_dn_b": "Świeca H1 z {0} zamknęła się na {1}, poniżej {2}.",
 "trk_next": " Następny cel {0}.",
 "jst_pending": "Czeka na realizację", "jst_open": "Otwarta", "jst_missed": "Anulowana – TP1 przed realizacją", "jst_expired": "Wygasła (brak realizacji w 24 h)",
-"jst_tp2": "TP2 osiągnięty", "jst_tp1_be": "TP1 + break-even", "jst_sl": "Stop loss", "jst_timeout": "Zamknięta po 5 dniach", "jst_invalid": "Nieprawidłowa", "jst_none": "Brak transakcji"
+"jst_tp2": "TP2 osiągnięty", "jst_tp1_be": "TP1 + break-even", "jst_sl": "Stop loss", "jst_timeout": "Zamknięta po 5 dniach", "jst_invalid": "Nieprawidłowa", "jst_none": "Brak transakcji",
+"ad_label": "Reklama", "trk_limit_t": "Osiągnięto limit śledzenia", "trk_limit_s": "Za darmo możesz śledzić sygnały dla {0} instrumentów jednocześnie. Obejrzyj krótką reklamę, aby przez 24 godziny śledzić bez limitu.", "trk_unlocked": "Odblokowano nielimitowane śledzenie sygnałów na 24 godziny"
 }

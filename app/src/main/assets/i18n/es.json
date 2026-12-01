@@ -122,7 +122,7 @@
 "data_sources": "Datos: Yahoo Finance, Forex Factory, Google News",
 "clear_q": "¿Borrar el diario?", "clear_msg": "Se eliminarán de forma permanente todo el historial y las estadísticas.",
 "about_title": "Acerca de TradeScope",
-"about_body": "TradeScope analiza automáticamente cualquier instrumento (forex, metales, energía, índices, acciones, cripto, agrícolas) con reglas técnicas: estructura de mercado multitemporal (BOS/CHoCH), Order Blocks, FVG, liquidez, EMA/RSI/MACD, Market Profile, intermercado y estadísticas históricas. Sin IA y sin necesidad de cuenta.\n\nLos datos se obtienen gratis de Yahoo Finance (pueden tener unos minutos de retraso), Forex Factory y Google News.\n\nSolo informativo, no es asesoramiento de inversión. Operar en mercados financieros, sobre todo con apalancamiento, puede hacerte perder todo tu capital.",
+"about_body": "TradeScope analiza automáticamente cualquier instrumento (forex, metales, energía, índices, acciones, cripto, agrícolas) con reglas técnicas: estructura de mercado multitemporal (BOS/CHoCH), Order Blocks, FVG, liquidez, EMA/RSI/MACD, Market Profile, intermercado y estadísticas históricas. Sin necesidad de cuenta.\n\nLos datos se obtienen gratis de Yahoo Finance (pueden tener unos minutos de retraso), Forex Factory y Google News.\n\nSolo informativo, no es asesoramiento de inversión. Operar en mercados financieros, sobre todo con apalancamiento, puede hacerte perder todo tu capital.",
 "nt_news_t": "Pronto noticia de {0}: {1}",
 "nt_news_b": "A las {0}. Previsión {1}, anterior {2}. Considera no operar 15–30 minutos alrededor de la publicación.",
 "st_expand": "EXPANSIÓN DE RANGO (supera el ADR20)", "st_squeeze": "CONSOLIDACIÓN (rango < 50% del ADR20)", "st_normal": "Volatilidad normal",
@@ -241,5 +241,6 @@
 "trk_dn_t": "{0}: escenario BAJISTA activado", "trk_dn_b": "La vela H1 de las {0} cerró en {1}, por debajo de {2}.",
 "trk_next": " Siguiente objetivo {0}.",
 "jst_pending": "Pendiente", "jst_open": "Abierta", "jst_missed": "Cancelada – tocó TP1 antes de ejecutarse", "jst_expired": "Expirada (sin ejecución en 24 h)",
-"jst_tp2": "TP2 alcanzado", "jst_tp1_be": "TP1 + breakeven", "jst_sl": "Stop-loss", "jst_timeout": "Cerrada tras 5 días", "jst_invalid": "No válida", "jst_none": "Sin operación"
+"jst_tp2": "TP2 alcanzado", "jst_tp1_be": "TP1 + breakeven", "jst_sl": "Stop-loss", "jst_timeout": "Cerrada tras 5 días", "jst_invalid": "No válida", "jst_none": "Sin operación",
+"ad_label": "Anuncio", "trk_limit_t": "Límite de seguimiento alcanzado", "trk_limit_s": "Puedes seguir señales de {0} activos a la vez gratis. Mira un anuncio breve para seguir activos ilimitados durante 24 horas.", "trk_unlocked": "Seguimiento ilimitado de señales desbloqueado durante 24 horas"
 }

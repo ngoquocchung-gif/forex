@@ -17,6 +17,7 @@ class TradeScopeApp : Application() {
     override fun onCreate() {
         super.onCreate()
         instance = this
+        com.tradescope.app.ads.AdManager.attach(this)
         store = Store(this)
         applyLanguage(this)
         CalendarApi.diskDir = cacheDir

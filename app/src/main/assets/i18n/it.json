@@ -122,7 +122,7 @@
 "data_sources": "Dati: Yahoo Finance, Forex Factory, Google News",
 "clear_q": "Cancellare il diario?", "clear_msg": "Tutto lo storico e le statistiche verranno eliminati definitivamente.",
 "about_title": "Informazioni su TradeScope",
-"about_body": "TradeScope analizza automaticamente qualsiasi strumento (forex, metalli, energia, indici, azioni, cripto, agricoli) con regole tecniche: struttura di mercato multi-timeframe (BOS/CHoCH), Order Block, FVG, liquidità, EMA/RSI/MACD, Market Profile, intermarket e statistiche storiche. Niente IA, nessun account necessario.\n\nI dati provengono gratuitamente da Yahoo Finance (possibile ritardo di qualche minuto), Forex Factory e Google News.\n\nSolo a scopo informativo, non è una consulenza finanziaria. Il trading, soprattutto con leva, può farti perdere tutto il capitale.",
+"about_body": "TradeScope analizza automaticamente qualsiasi strumento (forex, metalli, energia, indici, azioni, cripto, agricoli) con regole tecniche: struttura di mercato multi-timeframe (BOS/CHoCH), Order Block, FVG, liquidità, EMA/RSI/MACD, Market Profile, intermarket e statistiche storiche. Nessun account necessario.\n\nI dati provengono gratuitamente da Yahoo Finance (possibile ritardo di qualche minuto), Forex Factory e Google News.\n\nSolo a scopo informativo, non è una consulenza finanziaria. Il trading, soprattutto con leva, può farti perdere tutto il capitale.",
 "nt_news_t": "In arrivo news {0}: {1}",
 "nt_news_b": "Alle {0}. Previsione {1}, precedente {2}. Valuta di restare fuori 15–30 minuti intorno alla pubblicazione.",
 "st_expand": "ESPANSIONE DEL RANGE (oltre l'ADR20)", "st_squeeze": "CONSOLIDAMENTO (range < 50% dell'ADR20)", "st_normal": "Volatilità normale",
@@ -241,5 +241,6 @@
 "trk_dn_t": "{0}: scenario RIBASSISTA attivato", "trk_dn_b": "La candela H1 delle {0} ha chiuso a {1}, sotto {2}.",
 "trk_next": " Prossimo obiettivo {0}.",
 "jst_pending": "In attesa di esecuzione", "jst_open": "Aperta", "jst_missed": "Annullata – TP1 toccato prima dell'esecuzione", "jst_expired": "Scaduta (non eseguita in 24 h)",
-"jst_tp2": "TP2 raggiunto", "jst_tp1_be": "TP1 + pareggio", "jst_sl": "Stop loss", "jst_timeout": "Chiusa dopo 5 giorni", "jst_invalid": "Non valida", "jst_none": "Nessuna operazione"
+"jst_tp2": "TP2 raggiunto", "jst_tp1_be": "TP1 + pareggio", "jst_sl": "Stop loss", "jst_timeout": "Chiusa dopo 5 giorni", "jst_invalid": "Non valida", "jst_none": "Nessuna operazione",
+"ad_label": "Annuncio", "trk_limit_t": "Limite di monitoraggio raggiunto", "trk_limit_s": "Gratuitamente puoi monitorare i segnali di {0} strumenti alla volta. Guarda un breve annuncio per monitorare strumenti illimitati per 24 ore.", "trk_unlocked": "Monitoraggio illimitato dei segnali sbloccato per 24 ore"
 }

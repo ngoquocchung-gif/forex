@@ -1,5 +1,8 @@
 package com.tradescope.app.ui.calendar
 
+import com.tradescope.app.ads.NativeAdCard
+import com.tradescope.app.ads.AdConfig
+import androidx.compose.foundation.lazy.itemsIndexed
 import com.tradescope.app.engine.t
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -164,7 +167,11 @@ private fun CalendarList(st: CalendarNewsViewModel.UiState, ccy: Int, imp: Int, 
     if (list.isEmpty()) { EmptyBox(t("no_events_t"), t("no_events_s")); return }
     val grouped = list.groupBy { Instant.ofEpochSecond(it.time).atZone(Fmt.displayZone).toLocalDate() }
     LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        var n = 0
         grouped.forEach { (d, evs) ->
+            // One native ad between day groups (after the first day, then every second day)
+            if (n % 2 == 1) { val k = n; item(key = "ad_ev_$k") { NativeAdCard("ev_$k") } }
+            n++
             item(key = "h$d") {
                 Text(dayFmt.format(d).replaceFirstChar { it.titlecase(I18n.locale) }, style = MaterialTheme.typography.titleSmall,
                     color = Ts.c.brand, modifier = Modifier.padding(top = 8.dp, bottom = 2.dp))
@@ -205,7 +212,12 @@ private fun NewsList(st: CalendarNewsViewModel.UiState) {
     if (st.newsLoading && st.news.isEmpty()) { LoadingBox(t("loading_news")); return }
     if (st.news.isEmpty()) { EmptyBox(t("no_news_t"), t("no_news_s")); return }
     LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        items(st.news, key = { it.link + it.title }) { NewsCard(it) }
+        itemsIndexed(st.news, key = { _, n -> n.link + n.title }) { i, n ->
+            Column {
+                NewsCard(n)
+                if (AdConfig.nativeAt(i, 3, 5)) { Spacer(Modifier.height(8.dp)); NativeAdCard("news_$i", media = i < 10) }
+            }
+        }
     }
 }
 
