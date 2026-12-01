@@ -9,10 +9,23 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
+
+      - name: Find project folder
+        id: proj
+        run: |
+          # Supports both layouts: project at the repo root, or inside a subfolder (e.g. TradeScope/)
+          f=$(find . -maxdepth 3 -name settings.gradle.kts -not -path "./.git/*" | head -1)
+          if [ -z "$f" ]; then
+            echo "::error::settings.gradle.kts not found. Upload ALL files from the zip (including the app/ and gradle/ folders)."
+            ls -la; exit 1
+          fi
+          d=$(dirname "$f"); echo "dir=$d" >> "$GITHUB_OUTPUT"
+          echo "Project folder: $d"; ls -la "$d"
+          if [ ! -d "$d/app/src/main" ]; then echo "::error::Missing app/src/main folder in $d"; exit 1; fi
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 17
@@ -20,16 +33,25 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Set up Gradle
+      - name: Set up Gradle 8.11.1
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
 
       - name: Build debug APK
-        run: |
-          chmod +x gradlew
-          ./gradlew --no-daemon assembleDebug
+        working-directory: ${{ steps.proj.outputs.dir }}
+        run: gradle --no-daemon --stacktrace assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: TradeScope-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: ${{ steps.proj.outputs.dir }}/app/build/outputs/apk/debug/*.apk
+
+      - name: Upload build reports (on failure)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-reports
+          path: ${{ steps.proj.outputs.dir }}/app/build/reports/
+          if-no-files-found: ignore
