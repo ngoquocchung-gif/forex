@@ -149,8 +149,10 @@ fun AssetAvatar(a: Asset, size: Dp = 42.dp) {
 fun KeyValue(label: String, value: String, modifier: Modifier = Modifier, valueColor: Color = MaterialTheme.colorScheme.onSurface) {
     Row(modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(label, color = Ts.c.muted, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        Spacer(Modifier.width(8.dp))
+        // value may shrink too (wraps instead of crushing the label)
         Text(value, color = valueColor, style = MaterialTheme.typography.bodyMedium.merge(Tnum), fontWeight = FontWeight.SemiBold,
-            textAlign = TextAlign.End)
+            textAlign = TextAlign.End, modifier = Modifier.weight(1f, fill = false))
     }
 }
 
