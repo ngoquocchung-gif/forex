@@ -32,6 +32,8 @@ class Store(ctx: Context) {
         val balance: Double = 1000.0,
         val riskPct: Double = 1.0,
         val onboarded: Boolean = false,
+        /** Real-time prices while a screen is open. */
+        val livePrices: Boolean = true,
     )
 
     private val _settings = MutableStateFlow(loadSettings())
@@ -42,13 +44,14 @@ class Store(ctx: Context) {
         prefs.getBoolean("alerts", true), prefs.getBoolean("newsAlerts", true),
         prefs.getFloat("balance", 1000f).toDouble(), prefs.getFloat("riskPct", 1f).toDouble(),
         prefs.getBoolean("onboarded", false),
+        prefs.getBoolean("livePrices", true),
     )
 
     fun updateSettings(f: (Settings) -> Settings) {
         val s = f(_settings.value)
         prefs.edit().putInt("theme", s.theme).putString("lang", s.lang).putBoolean("newsEnglish", s.newsEnglish).putBoolean("alerts", s.alerts)
             .putBoolean("newsAlerts", s.newsAlerts).putFloat("balance", s.balance.toFloat())
-            .putFloat("riskPct", s.riskPct.toFloat()).putBoolean("onboarded", s.onboarded).apply()
+            .putFloat("riskPct", s.riskPct.toFloat()).putBoolean("onboarded", s.onboarded).putBoolean("livePrices", s.livePrices).apply()
         _settings.value = s
     }
 
@@ -157,6 +160,33 @@ class Store(ctx: Context) {
         if (an.asset.symbol in _tracked.value) track(an, true)
     }
 
+    // ---------------- cảnh báo giá (người dùng tự đặt)
+    private val _priceAlerts = MutableStateFlow(loadPriceAlerts())
+    val priceAlerts: StateFlow<List<PriceAlert>> = _priceAlerts.asStateFlow()
+
+    private fun loadPriceAlerts(): List<PriceAlert> =
+        (prefs.getString("priceAlerts", "") ?: "").lines().mapNotNull { PriceAlert.decode(it) }
+
+    private fun savePriceAlerts(list: List<PriceAlert>) {
+        prefs.edit().putString("priceAlerts", list.joinToString("\n") { it.encode() }).apply()
+        _priceAlerts.value = list
+    }
+
+    /** Thêm cảnh báo; hướng (lên/xuống) tự xác định theo giá hiện tại. */
+    fun addPriceAlert(a: Asset, level: Double, currentPrice: Double): PriceAlert {
+        register(a)
+        val al = PriceAlert(System.currentTimeMillis(), a.symbol, level > currentPrice, level, System.currentTimeMillis() / 1000)
+        savePriceAlerts(_priceAlerts.value + al)
+        return al
+    }
+
+    fun removePriceAlert(id: Long) = savePriceAlerts(_priceAlerts.value.filter { it.id != id })
+
+    // ---------------- Premium (mua gói bỏ quảng cáo)
+    var premiumCached: Boolean
+        get() = prefs.getBoolean("premium", false)
+        set(v) { prefs.edit().putBoolean("premium", v).apply() }
+
     // ---------------- tin đã nhắc
     fun wasNotified(key: String): Boolean = prefs.getStringSet("notified", emptySet())!!.contains(key)
     fun markNotified(key: String) {
@@ -171,15 +201,27 @@ class Store(ctx: Context) {
         get() = prefs.getLong("unlockUntil", 0)
         set(v) { prefs.edit().putLong("unlockUntil", v).apply() }
 
-    val unlocked: Boolean get() = System.currentTimeMillis() < unlockUntil
+    val unlocked: Boolean get() = com.tradescope.app.billing.Premium.active || System.currentTimeMillis() < unlockUntil
 
     /** Rewarded unlock: unlimited signal tracking. */
     var trackUnlockUntil: Long
         get() = prefs.getLong("trackUnlockUntil", 0)
         set(v) { prefs.edit().putLong("trackUnlockUntil", v).apply() }
-    val trackUnlocked: Boolean get() = System.currentTimeMillis() < trackUnlockUntil
+    val trackUnlocked: Boolean get() = com.tradescope.app.billing.Premium.active || System.currentTimeMillis() < trackUnlockUntil
 
     var analysisCount: Int
         get() = prefs.getInt("analysisCount", 0)
         set(v) { prefs.edit().putInt("analysisCount", v).apply() }
+}
+
+/** Cảnh báo giá: báo khi giá vượt lên trên ([above]) hoặc rơi xuống dưới [level]. createdSec = mốc bắt đầu kiểm tra. */
+data class PriceAlert(val id: Long, val symbol: String, val above: Boolean, val level: Double, val createdSec: Long) {
+    fun encode() = "$id;$symbol;${if (above) 1 else 0};$level;$createdSec"
+    companion object {
+        fun decode(line: String): PriceAlert? {
+            val p = line.split(";")
+            if (p.size != 5) return null
+            return runCatching { PriceAlert(p[0].toLong(), p[1], p[2] == "1", p[3].toDouble(), p[4].toLong()) }.getOrNull()
+        }
+    }
 }

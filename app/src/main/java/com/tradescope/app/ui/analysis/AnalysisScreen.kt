@@ -1,5 +1,15 @@
 package com.tradescope.app.ui.analysis
 
+import kotlin.math.min
+import kotlin.math.max
+import com.tradescope.app.ui.components.LiveDot
+import com.tradescope.app.ui.components.LiveBadge
+import com.tradescope.app.ui.components.FlashingPrice
+import com.tradescope.app.engine.Candle
+import com.tradescope.app.data.plausible
+import com.tradescope.app.data.Tick
+import androidx.compose.material.icons.rounded.AddAlert
+import com.tradescope.app.Telemetry
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.AlertDialog
 import com.tradescope.app.ads.NativeAdCard
@@ -113,6 +123,16 @@ fun AnalysisScreen(symbol: String, nav: NavHostController) {
     var calcPlan by remember { mutableStateOf<Plan?>(null) }
     val isTracked = a.symbol in tracked
     var askTrackUnlock by remember { mutableStateOf(false) }
+    var showAlert by remember { mutableStateOf(false) }
+    /** Level waiting for the rewarded unlock (free users keep a few price alerts). */
+    var pendingAlert by remember { mutableStateOf<Double?>(null) }
+    val priceAlerts by vm.store.priceAlerts.collectAsStateWithLifecycle()
+    val hasAlert = priceAlerts.any { it.symbol == a.symbol }
+    val liveRaw by vm.live.collectAsStateWithLifecycle()
+    val spot by vm.spot.collectAsStateWithLifecycle()
+    // ignore a live price that clearly belongs to another instrument (e.g. same ticker on another market)
+    val live = liveRaw?.takeIf { st.analysis?.spot?.price?.let { ref -> it.plausible(ref) } ?: true }
+    LaunchedEffect(live) { live?.let { com.tradescope.app.work.ForegroundAlerts.onTick(ctx.applicationContext, it) } }
     val rewardedReady by AdManager.rewardedReady.collectAsStateWithLifecycle()
 
     fun applyTrack(on: Boolean) {
@@ -124,6 +144,18 @@ fun AnalysisScreen(symbol: String, nav: NavHostController) {
     val requestTrack: (Boolean) -> Unit = { on ->
         if (on && !isTracked && tracked.size >= AdConfig.FREE_TRACK_LIMIT && !vm.store.trackUnlocked) askTrackUnlock = true
         else applyTrack(on)
+    }
+    fun createAlert(level: Double) {
+        val an = st.analysis ?: return
+        vm.store.addPriceAlert(a, level, an.spot.price)
+        (ctx.findActivity() as? MainActivity)?.requestNotificationPermission()
+        Telemetry.event("price_alert_add", "symbol" to a.symbol)
+        scope.launch { snack.showSnackbar(t("pa_created")) }
+    }
+    val requestAlert: (Double) -> Unit = { level ->
+        showAlert = false
+        if (priceAlerts.size >= AdConfig.FREE_ALERT_LIMIT && !vm.store.trackUnlocked) pendingAlert = level
+        else createAlert(level)
     }
 
     Scaffold(
@@ -144,6 +176,9 @@ fun AnalysisScreen(symbol: String, nav: NavHostController) {
                     }
                 },
                 actions = {
+                    IconButton(onClick = { if (st.analysis != null) showAlert = true }) {
+                        Icon(Icons.Rounded.AddAlert, t("pa_title"), tint = if (hasAlert) Ts.c.brand else MaterialTheme.colorScheme.onSurface)
+                    }
                     IconButton(onClick = {
                         if (st.analysis == null) return@IconButton
                         requestTrack(!isTracked)
@@ -166,7 +201,7 @@ fun AnalysisScreen(symbol: String, nav: NavHostController) {
                 when {
                     st.loading && an == null -> LoadingBox(t("analyzing", a.name))
                     an == null -> ErrorBox(st.error ?: t("analysis_failed"), onRetry = { vm.load() })
-                    else -> AnalysisContent(an, st.data, st, isTracked,
+                    else -> AnalysisContent(an, st.data, st, isTracked, live, spot,
                         onTrack = requestTrack,
                         onCalc = { calcPlan = it })
                 }
@@ -184,6 +219,7 @@ fun AnalysisScreen(symbol: String, nav: NavHostController) {
                 val act = ctx.findActivity() ?: return@TextButton
                 AdManager.showRewarded(act, onReward = {
                     vm.store.trackUnlockUntil = System.currentTimeMillis() + AdConfig.TRACK_UNLOCK_MS
+                    Telemetry.event("rewarded_unlock", "kind" to "tracking")
                     applyTrack(true)
                     scope.launch { snack.showSnackbar(t("trk_unlocked")) }
                 }, onUnavailable = { scope.launch { snack.showSnackbar(t("ad_not_ready")) } })
@@ -191,6 +227,28 @@ fun AnalysisScreen(symbol: String, nav: NavHostController) {
         },
         dismissButton = { TextButton(onClick = { askTrackUnlock = false }) { Text(t("cancel")) } },
     )
+    if (showAlert) st.analysis?.let { an ->
+        PriceAlertDialog(an, vm.store, onCreate = requestAlert, onDismiss = { showAlert = false })
+    }
+    pendingAlert?.let { level ->
+        AlertDialog(
+            onDismissRequest = { pendingAlert = null },
+            title = { Text(t("trk_limit_t")) },
+            text = { Text(t("pa_limit_s", AdConfig.FREE_ALERT_LIMIT)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    pendingAlert = null
+                    val act = ctx.findActivity() ?: return@TextButton
+                    AdManager.showRewarded(act, onReward = {
+                        vm.store.trackUnlockUntil = System.currentTimeMillis() + AdConfig.TRACK_UNLOCK_MS
+                        Telemetry.event("rewarded_unlock", "kind" to "alerts")
+                        createAlert(level)
+                    }, onUnavailable = { scope.launch { snack.showSnackbar(t("ad_not_ready")) } })
+                }) { Text(if (rewardedReady) t("watch_unlock") else t("ad_loading")) }
+            },
+            dismissButton = { TextButton(onClick = { pendingAlert = null }) { Text(t("cancel")) } },
+        )
+    }
     calcPlan?.let { p -> PositionSizeDialog(a, p, vm.store) { calcPlan = null } }
 }
 
@@ -200,6 +258,8 @@ private fun AnalysisContent(
     md: MarketData?,
     st: AnalysisViewModel.UiState,
     tracked: Boolean,
+    live: Tick?,
+    spot: Tick?,
     onTrack: (Boolean) -> Unit,
     onCalc: (Plan) -> Unit,
 ) {
@@ -209,8 +269,8 @@ private fun AnalysisContent(
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item { PriceHeader(an, st.loading) }
-        if (md != null) item { ChartCard(an, md) }
+        item { PriceHeader(an, st.loading, live, spot) }
+        if (md != null) item { ChartCard(an, md, live) }
         item { VerdictCard(an) }
         item { PlanCard(an, tracked, onTrack, onCalc) }
         item { ScenarioCard(an) }
@@ -235,29 +295,47 @@ private fun AnalysisContent(
 
 // ----------------------------------------------------------------------------- header
 @Composable
-private fun PriceHeader(an: Analysis, refreshing: Boolean) {
+private fun PriceHeader(an: Analysis, refreshing: Boolean, live: Tick?, spot: Tick?) {
     val s = an.spot
     val a = an.asset
+    val price = live?.price ?: s.price
+    // daily change follows the live price: same previous close, new price
+    val prevClose = s.dayChangePct?.let { pct -> s.price / (1 + pct / 100) }
+    val chg = if (live != null && prevClose != null && prevClose > 0) (price / prevClose - 1) * 100 else s.dayChangePct
     Column(Modifier.fillMaxWidth().padding(top = 4.dp)) {
         Row(verticalAlignment = Alignment.Bottom) {
-            Text(Fmt.price(a, s.price), style = MaterialTheme.typography.headlineLarge.merge(Tnum))
+            FlashingPrice(Fmt.price(a, price), price, MaterialTheme.typography.headlineLarge.merge(Tnum))
             Spacer(Modifier.width(10.dp))
-            ChangePill(s.dayChangePct, Modifier.padding(bottom = 6.dp))
+            ChangePill(chg, Modifier.padding(bottom = 6.dp))
         }
         Spacer(Modifier.height(4.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            SmallTag(if (s.isOpen && !s.stale) t("mk_open") else if (s.isOpen) t("mk_delayed") else t("mk_closed"),
-                if (s.isOpen && !s.stale) Ts.c.bull else Ts.c.wait)
+            LiveBadge(live, s.isOpen, s.stale)
             Spacer(Modifier.width(8.dp))
-            Text((if (refreshing) t("updating") + " · " else "") + t("last_candle", Fmt.timeDate(s.lastT)) + " · ${an.source}",
-                style = MaterialTheme.typography.labelSmall, color = Ts.c.muted)
+            val info = when {
+                live != null -> listOfNotNull(
+                    if (live.bid != null && live.ask != null) t("live_bidask", Fmt.price(a, live.bid), Fmt.price(a, live.ask)) else null,
+                    live.source,
+                ).joinToString(" · ")
+                else -> (if (refreshing) t("updating") + " · " else "") + t("last_candle", Fmt.timeDate(s.lastT)) + " · ${an.source}"
+            }
+            Text(info, style = MaterialTheme.typography.labelSmall.merge(Tnum), color = Ts.c.muted, maxLines = 1)
+        }
+        if (spot != null && spot.isLive) {
+            Spacer(Modifier.height(4.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                LiveDot()
+                Spacer(Modifier.width(6.dp))
+                Text(t("live_spot", spot.symbol, Fmt.price(a, spot.price)), style = MaterialTheme.typography.labelMedium.merge(Tnum),
+                    color = MaterialTheme.colorScheme.onSurface)
+            }
         }
     }
 }
 
 // ----------------------------------------------------------------------------- chart
 @Composable
-private fun ChartCard(an: Analysis, md: MarketData) {
+private fun ChartCard(an: Analysis, md: MarketData, live: Tick?) {
     val tfs = listOf(Tf.M15, Tf.H1, Tf.H4, Tf.D1).filter { (md.frames[it]?.size ?: 0) > 20 }
     if (tfs.isEmpty()) return
     var sel by rememberSaveable { mutableIntStateOf(tfs.indexOf(Tf.H1).coerceAtLeast(0)) }
@@ -265,7 +343,9 @@ private fun ChartCard(an: Analysis, md: MarketData) {
     var showLiq by rememberSaveable { mutableStateOf(false) }
     val c = Ts.c
     val tf = tfs[sel.coerceIn(0, tfs.size - 1)]
-    val bars = md.frames[tf].orEmpty()
+    val raw = md.frames[tf].orEmpty()
+    // live: the last candle moves with the price (new candle when its period starts)
+    val bars = remember(raw, live?.price, live?.exchangeMs, tf) { if (live == null) raw else withLive(raw, live, tf) }
     val pick = an.rv?.pick ?: listOfNotNull(an.buy, an.sell).firstOrNull { it.ok && it.valid }
     val zones = ArrayList<ChartZone>()
     val lines = ArrayList<ChartLine>()
@@ -734,3 +814,17 @@ private fun LazyListScope.newsTab(an: Analysis, st: AnalysisViewModel.UiState) {
     items(st.news) { n -> com.tradescope.app.ui.calendar.NewsCard(n) }
 }
 
+/** Last candle updated with a live price; intraday frames get a new candle when the period rolls over. */
+internal fun withLive(bars: List<Candle>, live: Tick, tf: Tf): List<Candle> {
+    if (bars.isEmpty()) return bars
+    val last = bars.last()
+    val tSec = live.exchangeMs / 1000
+    val len = tf.minutes * 60L
+    if (tSec < last.t) return bars
+    return if (tSec < last.t + len || tf.minutes >= 1440) {
+        bars.dropLast(1) + last.copy(h = max(last.h, live.price), l = min(last.l, live.price), c = live.price)
+    } else {
+        val start = last.t + ((tSec - last.t) / len) * len
+        bars + Candle(start, last.c, max(last.c, live.price), min(last.c, live.price), live.price)
+    }
+}

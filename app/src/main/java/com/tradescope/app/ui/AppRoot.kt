@@ -72,6 +72,7 @@ fun openUrl(ctx: Context, url: String) {
 /** Điều hướng tới màn phân tích (có thể chèn quảng cáo xen kẽ theo tần suất). */
 fun NavHostController.openAnalysis(ctx: Context, a: Asset) {
     TradeScopeApp.store.register(a)
+    com.tradescope.app.Telemetry.event("analysis_open", "symbol" to a.symbol, "type" to a.type.name)
     AdManager.maybeShowInterstitial(ctx.findActivity()) {
         navigate("analysis/${Uri.encode(a.symbol)}") { launchSingleTop = true }
     }

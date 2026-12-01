@@ -110,6 +110,7 @@ class ScannerViewModel : ViewModel() {
     }
 
     fun scan(list: List<Asset>) {
+        com.tradescope.app.Telemetry.event("scan_run", "count" to list.size)
         if (_state.value.running) return
         job = viewModelScope.launch {
             _state.update { it.copy(running = true, done = 0, total = list.size, rows = emptyList()) }
@@ -182,6 +183,7 @@ fun ScannerScreen(nav: NavHostController, vm: ScannerViewModel = viewModel()) {
                         val act = ctx.findActivity() ?: return@Button
                         AdManager.showRewarded(act, onReward = {
                             vm.store.unlockUntil = System.currentTimeMillis() + AdConfig.SCAN_UNLOCK_MS
+                            com.tradescope.app.Telemetry.event("rewarded_unlock", "kind" to "scan")
                             unlocked = true
                         }, onUnavailable = { adMsg = t("ad_not_ready") })
                     }, modifier = Modifier.fillMaxWidth()) {

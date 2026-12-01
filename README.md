@@ -23,7 +23,16 @@ Lõi phân tích đã được biên dịch và chạy thử với dữ liệu g
 - **Lịch kinh tế**: Forex Factory (feed JSON công khai), lưu cache 30 phút.
 - **Tin tức**: Google News RSS, lấy theo ngôn ngữ và quốc gia của người dùng (hoặc luôn tiếng Anh nếu bật trong Cài đặt).
 
-Giá Yahoo có thể trễ vài phút. App ghi rõ điều này trong phần miễn trừ trách nhiệm.
+- **Giá thời gian thực** (chỉ chạy khi màn hình đang mở):
+
+| Loại | Nguồn | Tốc độ |
+|---|---|---|
+| Crypto | Binance WebSocket (`data-stream.binance.vision`, dự phòng `stream.binance.com`) | Từng giao dịch, dưới 1 giây |
+| Forex | Swissquote, giá mua/bán công khai | Khoảng 1,5 giây (màn Phân tích), 3 giây (danh sách) |
+| Vàng, bạc, bạch kim, palladium giao ngay | Swissquote XAU/XAG/XPT/XPD, hiện thêm 1 dòng cạnh giá hợp đồng tương lai | Khoảng 2 giây |
+| Cổ phiếu, chỉ số, hợp đồng tương lai, nông sản | Yahoo Finance | 4 giây (màn Phân tích), 8 giây (danh sách) |
+
+Mỗi sản phẩm luôn có Yahoo làm nguồn dự phòng, và app luôn lấy giá có mốc thời gian mới nhất. Nguồn nào bị chặn hay dừng cập nhật thì app tự chuyển sang nguồn khác. Huy hiệu bên cạnh giá ghi trung thực **● Trực tiếp** (giá chưa quá 90 giây), **Trễ N phút** (nguồn bị trễ, ví dụ hợp đồng tương lai CME trên Yahoo) hoặc **Đóng cửa**. Cây nến cuối trên biểu đồ chạy theo giá trực tiếp. Khi đang mở app, cảnh báo giá được báo ngay lúc giá chạm mức, không phải chờ 15 phút. Người dùng có thể tắt tính năng này ở Cá nhân → Giá thời gian thực.
 
 ## 3. Tính năng và giao diện
 
@@ -39,6 +48,9 @@ Giá Yahoo có thể trễ vài phút. App ghi rõ điều này trong phần mi�
 - **Lịch & Tin**: lọc theo mức tác động và đồng tiền, nhóm theo ngày; tin tức theo chủ đề.
 - **Cá nhân**: tỷ lệ thắng, R trung bình, tổng R, độ chính xác hướng 1 ngày, nhật ký, cài đặt (ngôn ngữ, giao diện tối/sáng, tin quốc tế tiếng Anh, thông báo), quyền riêng tư.
 - **Thông báo**: giá chạm vùng, đủ điều kiện vào lệnh, kế hoạch vô hiệu, kịch bản kích hoạt, nhắc tin quan trọng 30 phút trước giờ ra tin.
+- **Cảnh báo giá**: trong màn phân tích, bấm biểu tượng chuông báo thức (⏰+) để đặt mức giá; có gợi ý nhanh theo mức thanh khoản và ±1%, ±2%. Khoảng 15 phút kiểm tra 1 lần bằng nến M5, nên vẫn bắt được cú giật nhanh ở giữa. Bản miễn phí giữ được 3 cảnh báo; muốn nhiều hơn thì xem quảng cáo thưởng (24 giờ) hoặc mua Premium. Danh sách cảnh báo nằm ở màn Cá nhân.
+- **Widget màn hình chính**: giá và % thay đổi của 5 mã yêu thích đầu tiên. Bấm vào một dòng là mở phân tích mã đó. Tự cập nhật khoảng 15 phút một lần, và ngay khi bạn đổi danh sách yêu thích. Người dùng thêm widget bằng cách giữ tay lên màn hình chính → Tiện ích → TradeScope.
+- **Premium (bỏ quảng cáo)**: gói tháng và gói mua một lần, mua qua Google Play. Premium tắt toàn bộ banner, native, xen kẽ và mở app, đồng thời mở khóa vĩnh viễn quét toàn thị trường, theo dõi tín hiệu và cảnh báo giá không giới hạn. Có nút Khôi phục giao dịch mua.
 
 ## 4. Kiếm tiền bằng quảng cáo (AdMob)
 
@@ -81,7 +93,15 @@ App có sẵn form đồng ý GDPR/UMP. Form này bắt buộc nếu bạn có n
 2. Vào tab **Actions**, chọn **Build APK**, bấm **Run workflow**.
 3. Khoảng 5–8 phút sau, tải file APK trong mục **Artifacts** rồi cài lên điện thoại.
 
-**Bản phát hành lên Google Play (AAB):**
+**Tạo file AAB tự động trên GitHub (khuyên dùng):**
+1. Tạo khóa ký 1 lần trên máy có Java: `keytool -genkey -v -keystore upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload`.
+2. Đổi file sang base64: trên Windows chạy `certutil -encode upload.jks upload.b64` (xóa 2 dòng BEGIN/END trong file), trên Mac/Linux chạy `base64 -w0 upload.jks > upload.b64`.
+3. Trên GitHub: **Settings → Secrets and variables → Actions → New repository secret**, tạo 4 secret: `KEYSTORE_BASE64` (nội dung file .b64), `KEYSTORE_PASSWORD`, `KEY_ALIAS` (= `upload`), `KEY_PASSWORD`.
+4. Mỗi lần push, workflow sẽ tạo thêm artifact **TradeScope-release-aab**. Đó là file để tải lên Google Play.
+5. **Lưu `upload.jks` và mật khẩu ở nơi an toàn** (ví dụ Google Drive riêng). Mất khóa thì phải nhờ Google đặt lại khóa tải lên, rất mất thời gian.
+6. Mỗi lần phát hành bản mới, tăng `versionCode` (và `versionName`) trong `app/build.gradle.kts`.
+
+**Bản phát hành lên Google Play (AAB) bằng Android Studio:**
 1. Tạo khóa ký: **Build → Generate Signed Bundle / APK → Create new…**, hoặc dùng lệnh `keytool -genkey -v -keystore tradescope-release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias tradescope`.
 2. Copy `keystore.properties.example` thành `keystore.properties` rồi điền mật khẩu. **Giữ file .jks cẩn thận.** Mất file này thì không cập nhật app được nữa.
 3. Chạy `./gradlew bundleRelease`. File AAB nằm ở `app/build/outputs/bundle/release/`.
@@ -122,6 +142,9 @@ app/src/main/java/com/tradescope/app/
 ├── data/            # Yahoo, Forex Factory, Google News, danh mục tài sản, lưu trữ
 ├── ads/AdManager.kt # AdMob + UMP
 ├── work/            # Thông báo nền (WorkManager)
+├── widget/          # Widget màn hình chính (giá mã yêu thích)
+├── billing/         # Gói bỏ quảng cáo (Google Play Billing 8)
+├── Telemetry.kt     # Firebase Analytics + Crashlytics (tự tắt nếu chưa có google-services.json)
 └── ui/              # Compose: theme, components (biểu đồ nến, gauge…), các màn hình
 app/src/main/assets/i18n/   # 18 file bản dịch JSON
 ```
@@ -130,11 +153,47 @@ app/src/main/assets/i18n/   # 18 file bản dịch JSON
 **Chỉnh trọng số chấm điểm:** sửa `Analyzer.GROUPS`.
 **Chỉnh ngưỡng quyết định:** sửa `SCORE_TRADE_THRESHOLD` và `MIN_RR` trong `Analyzer`.
 
-## 9. Giới hạn cần biết
+## 9. Firebase: thống kê sử dụng và báo lỗi (Analytics + Crashlytics)
+
+Code đã có sẵn. Firebase chỉ bật khi có file `app/google-services.json`; không có file này app vẫn build và chạy bình thường.
+1. Vào console.firebase.google.com → **Add project** (có thể liên kết với Google Analytics).
+2. **Add app → Android**, package name `com.tradescope.app`, rồi tải file `google-services.json`.
+3. Đặt file vào thư mục `app/` (cạnh `build.gradle.kts`) và push lên GitHub.
+4. Trong Firebase, bật **Crashlytics**. Sau lần mở app đầu tiên, lỗi sẽ hiện trong mục Crashlytics, còn sự kiện sử dụng trong mục Analytics.
+
+Các sự kiện app gửi lên: `analysis_open` (mã, loại), `scan_run`, `rewarded_unlock` (scan, tracking, alerts), `price_alert_add`, `price_alert_hit`, `premium_checkout`, `premium_purchase`. Dựa vào đó bạn biết tính năng nào được dùng nhiều để đặt quảng cáo và ưu tiên phát triển. Chính sách quyền riêng tư đã có mục Firebase. Trong Play Console, mục **Data safety** cần khai báo: App activity, App info and performance (crash logs), Device or other IDs (vì có quảng cáo).
+
+## 10. Bán gói bỏ quảng cáo (Google Play Billing 8)
+
+1. Trong Play Console → app → **Monetize → Products**:
+   - **Subscriptions**: tạo gói có ID `remove_ads_monthly`, thêm 1 base plan hằng tháng và đặt giá (ví dụ 2,49 USD). Google tự quy đổi sang tiền từng nước.
+   - **In-app products**: tạo sản phẩm `remove_ads_lifetime` (ví dụ 9,99 USD).
+2. Nếu đặt ID khác, sửa `PREMIUM_SUB_ID` và `PREMIUM_LIFETIME_ID` trong `gradle.properties`.
+3. Chỉ mua thử được sau khi app đã lên một kênh thử nghiệm (internal hoặc closed testing). Thêm email của bạn vào **Settings → License testing** để mua thử không mất tiền.
+4. Google thu phí trên mỗi giao dịch (gói đăng ký thường là 15%; mua một lần là 15% cho 1 triệu USD đầu tiên mỗi năm nếu bạn đăng ký mức phí 15% trong Play Console, sau đó là 30%). Bạn cần tạo hồ sơ thanh toán (Payments profile) trong Play Console.
+
+## 11. Mediation (nhiều mạng quảng cáo cùng đấu giá)
+
+1. Trong AdMob → **Mediation → Create mediation group**, thêm các mạng: Meta Audience Network, AppLovin, Unity Ads, Liftoff (Vungle), ironSource. Mỗi mạng cần tạo tài khoản và app bên họ, rồi dán ID vào AdMob theo hướng dẫn trên màn hình.
+2. Bật adapter trong `gradle.properties`, ví dụ `MEDIATION_ADAPTERS=meta,applovin,unity`. Chỉ bật mạng đã cấu hình xong.
+3. Cập nhật file `app-ads.txt` với dòng của từng mạng (mỗi mạng có hướng dẫn riêng).
+4. Phiên bản adapter khai báo trong `app/build.gradle.kts`. Nếu build báo lỗi phiên bản, lấy số mới nhất tại developers.google.com/admob/android/mediation.
+
+## 12. Hồ sơ Google Play bằng 18 ngôn ngữ
+
+Thư mục `store_listing/` có sẵn tên app (≤ 30 ký tự), mô tả ngắn (≤ 80) và mô tả đầy đủ cho 18 ngôn ngữ. Trong Play Console → **Grow → Store presence → Main store listing → Manage translations → Add your own translations**, chọn từng ngôn ngữ và dán nội dung tương ứng.
+
+Ảnh cần chuẩn bị (Play bắt buộc):
+- Icon 512×512 PNG.
+- Ảnh bìa (feature graphic) 1024×500.
+- Ít nhất 2 ảnh chụp màn hình điện thoại (nên có 4–8). Nên chụp: màn Phân tích có biểu đồ và vùng vào lệnh, Kế hoạch giao dịch, Quét tín hiệu, Lịch kinh tế, Widget. Chụp trên máy hoặc máy ảo Android Studio, đổi ngôn ngữ trong app để có ảnh từng thứ tiếng cho các thị trường lớn (Anh, Tây Ban Nha, Bồ Đào Nha, Nhật, Đức).
+
+## 13. Giới hạn cần biết
 
 - Yahoo Finance là API không chính thức. Nếu Yahoo đổi cấu trúc trả về, cần cập nhật `YahooApi.parseChart`.
 - Forex không có volume tập trung. App dùng volume futures CME cho 7 cặp chính; các cặp chéo không có điểm Dòng tiền.
 - Xác suất kịch bản là tần suất lịch sử của trạng thái kỹ thuật D1, **không phải xác suất thắng lệnh**.
-- Thông báo nền chạy khoảng 15 phút/lần (giới hạn của Android). Tín hiệu M5 có thể đến trễ vài phút.
+- Thông báo nền, cảnh báo giá và widget cập nhật khoảng 15 phút/lần (giới hạn của Android). Tín hiệu có thể đến trễ vài phút.
+- Trạng thái Premium được kiểm tra trên máy qua Google Play (không có máy chủ riêng). Với ứng dụng miễn phí thế này là đủ dùng.
 
 Chỉ mang tính tham khảo, không phải lời khuyên đầu tư.

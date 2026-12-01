@@ -25,6 +25,7 @@ import com.google.android.ump.ConsentInformation
 import com.google.android.ump.ConsentRequestParameters
 import com.google.android.ump.UserMessagingPlatform
 import com.tradescope.app.BuildConfig
+import com.tradescope.app.billing.Premium
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import java.lang.ref.WeakReference
@@ -65,6 +66,7 @@ object AdConfig {
     const val SCAN_UNLOCK_MS = 2 * 3600_000L
     const val TRACK_UNLOCK_MS = 24 * 3600_000L
     const val FREE_TRACK_LIMIT = 2
+    const val FREE_ALERT_LIMIT = 3
 
     /** Native placements inside lists: first ad after [first] rows, then every [every] rows. */
     fun nativeAt(index: Int, first: Int, every: Int): Boolean = index >= first - 1 && (index - (first - 1)) % every == 0
@@ -214,6 +216,7 @@ object AdManager {
     }
 
     private fun showAppOpenIfAllowed() {
+        if (Premium.active) return
         val now = System.currentTimeMillis()
         val ad = appOpen
         if (ad == null || now - appOpenLoadedAt > AdConfig.APP_OPEN_MAX_AGE_MS) { appOpen = null; loadAppOpen(); return }
@@ -250,6 +253,7 @@ object AdManager {
      * right away if no ad is shown, or after the ad is closed.
      */
     fun maybeShowInterstitial(activity: Activity?, onDone: () -> Unit) {
+        if (Premium.active) { onDone(); return }
         breaks++
         val now = System.currentTimeMillis()
         if (LocalDate.now() != shownDay) { shownDay = LocalDate.now(); shownToday = 0 }
@@ -334,7 +338,7 @@ object NativePool {
     val version: StateFlow<Int> = _version
 
     fun fill(ctx: Context) {
-        if (loading || !AdManager.ready.value) return
+        if (loading || !AdManager.ready.value || Premium.active) return
         val need = AdConfig.NATIVE_POOL_SIZE - queue.size
         if (need <= 0) return
         loading = true

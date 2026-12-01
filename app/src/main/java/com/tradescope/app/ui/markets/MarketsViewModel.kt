@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.tradescope.app.TradeScopeApp
 import com.tradescope.app.data.AssetCatalog
 import com.tradescope.app.data.Quote
+import com.tradescope.app.data.LiveFeed
 import com.tradescope.app.data.SearchHit
 import com.tradescope.app.data.YahooApi
 import com.tradescope.app.engine.Asset
@@ -58,7 +59,13 @@ class MarketsViewModel : ViewModel() {
                     gate.withPermit {
                         val q = withContext(Dispatchers.IO) { runCatching { YahooApi.quote(a) }.getOrNull() }
                         _state.update {
-                            if (q != null) it.copy(quotes = it.quotes + (a.symbol to q), failed = it.failed - a.symbol)
+                            if (q != null) {
+                                // don't let a slower snapshot overwrite a newer live price
+                                val old = it.quotes[a.symbol]
+                                val merged = if (old != null && old.live && old.t >= q.t)
+                                    q.withLive(com.tradescope.app.data.Tick(a.symbol, old.price, old.t * 1000, "live")) else q
+                                it.copy(quotes = it.quotes + (a.symbol to merged), failed = it.failed - a.symbol)
+                            }
                             else it.copy(failed = it.failed + a.symbol)
                         }
                     }
@@ -66,6 +73,23 @@ class MarketsViewModel : ViewModel() {
             }
             jobs.forEach { it.join() }
             _state.update { it.copy(refreshing = false, updated = System.currentTimeMillis() / 1000) }
+        }
+    }
+
+    /**
+     * Real-time prices for the visible list. Runs only while the caller is active
+     * (the screen collects it with repeatOnLifecycle), so nothing runs in the background.
+     */
+    suspend fun liveLoop(list: List<Asset>) {
+        if (!store.settings.value.livePrices || list.isEmpty()) return
+        LiveFeed.many(list.take(40)).collect { ticks ->
+            val ctx = TradeScopeApp.instance
+            ticks.values.forEach { com.tradescope.app.work.ForegroundAlerts.onTick(ctx, it) }
+            _state.update { st ->
+                var q = st.quotes
+                for ((sym, tick) in ticks) q[sym]?.let { old -> q = q + (sym to old.withLive(tick)) }
+                st.copy(quotes = q)
+            }
         }
     }
 

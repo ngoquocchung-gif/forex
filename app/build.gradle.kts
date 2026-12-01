@@ -8,6 +8,13 @@ plugins {
 
 fun prop(name: String): String = (project.findProperty(name) as String?) ?: ""
 
+// Firebase (Analytics + Crashlytics) is switched on only when app/google-services.json exists (see README)
+val hasFirebase = file("google-services.json").exists()
+if (hasFirebase) {
+    apply(plugin = "com.google.gms.google-services")
+    apply(plugin = "com.google.firebase.crashlytics")
+}
+
 // Ký bản release: tạo file keystore.properties ở thư mục gốc (xem README)
 val keystoreProps = Properties().apply {
     val f = rootProject.file("keystore.properties")
@@ -16,12 +23,12 @@ val keystoreProps = Properties().apply {
 
 android {
     namespace = "com.tradescope.app"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.tradescope.app"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 1
         versionName = "1.0.0"
         manifestPlaceholders["admobAppId"] = prop("ADMOB_APP_ID")
@@ -32,6 +39,8 @@ android {
         buildConfigField("String", "ADMOB_NATIVE_ID", "\"${prop("ADMOB_NATIVE_ID")}\"")
         buildConfigField("String", "ADMOB_COLLAPSIBLE_ID", "\"${prop("ADMOB_COLLAPSIBLE_ID")}\"")
         buildConfigField("String", "PRIVACY_POLICY_URL", "\"${prop("PRIVACY_POLICY_URL")}\"")
+        buildConfigField("String", "PREMIUM_SUB_ID", "\"${prop("PREMIUM_SUB_ID")}\"")
+        buildConfigField("String", "PREMIUM_LIFETIME_ID", "\"${prop("PREMIUM_LIFETIME_ID")}\"")
     }
 
     signingConfigs {
@@ -93,5 +102,23 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.play.services.ads)
     implementation(libs.user.messaging.platform)
+    implementation(libs.billing)
+    implementation(libs.okhttp)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.analytics)
+    implementation(libs.firebase.crashlytics)
+
+    // AdMob mediation adapters – turned on with MEDIATION_ADAPTERS in gradle.properties
+    // (only after the matching ad network is set up in AdMob → Mediation; see README)
+    val adapters = mapOf(
+        "meta" to "com.google.ads.mediation:facebook:6.18.0.0",
+        "applovin" to "com.google.ads.mediation:applovin:13.0.1.0",
+        "unity" to "com.google.ads.mediation:unity:4.12.5.0",
+        "liftoff" to "com.google.ads.mediation:vungle:7.4.2.0",
+        "ironsource" to "com.google.ads.mediation:ironsource:8.5.0.0",
+    )
+    prop("MEDIATION_ADAPTERS").split(",").map { it.trim().lowercase() }.filter { it.isNotEmpty() }.forEach { name ->
+        adapters[name]?.let { implementation(it) } ?: logger.warn("Unknown mediation adapter: $name")
+    }
     debugImplementation(libs.androidx.ui.tooling)
 }

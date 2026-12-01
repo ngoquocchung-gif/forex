@@ -1,5 +1,7 @@
 package com.tradescope.app.ui.profile
 
+import androidx.compose.material.icons.rounded.Bolt
+import com.tradescope.app.ui.analysis.AlertRow
 import com.tradescope.app.ads.BannerAd
 import com.tradescope.app.ads.NativeAdCard
 import com.tradescope.app.ads.AdConfig
@@ -138,6 +140,7 @@ fun ProfileScreen(nav: NavHostController, vm: ProfileViewModel = viewModel()) {
     var confirmClear by remember { mutableStateOf(false) }
     var showAbout by remember { mutableStateOf(false) }
     var showLang by remember { mutableStateOf(false) }
+    val priceAlerts by vm.store.priceAlerts.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { vm.load(); vm.grade() }
 
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
@@ -147,6 +150,7 @@ fun ProfileScreen(nav: NavHostController, vm: ProfileViewModel = viewModel()) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item { Text(t("tab_profile"), style = MaterialTheme.typography.headlineMedium) }
+        item { PremiumCard() }
         item {
             val s = st.stats
             TsCard {
@@ -174,6 +178,19 @@ fun ProfileScreen(nav: NavHostController, vm: ProfileViewModel = viewModel()) {
                     style = MaterialTheme.typography.labelSmall, color = Ts.c.muted, modifier = Modifier.padding(top = 8.dp))
             }
         }
+        item { Text(t("pa_active"), style = MaterialTheme.typography.titleMedium) }
+        if (priceAlerts.isEmpty()) item {
+            Text(t("pa_none"), color = Ts.c.muted, style = MaterialTheme.typography.bodySmall)
+        }
+        items(priceAlerts, key = { "pa${it.id}" }) { al ->
+            val asset = vm.store.asset(al.symbol)
+            AlertRow(
+                levelText = asset?.let { Fmt.price(it, al.level) } ?: al.level.toString(), above = al.above,
+                title = asset?.name ?: al.symbol,
+                onClick = { asset?.let { nav.openAnalysis(ctx, it) } },
+                onDelete = { vm.store.removePriceAlert(al.id) },
+            )
+        }
         item { Text(t("journal"), style = MaterialTheme.typography.titleMedium) }
         if (st.entries.isEmpty()) item {
             Text(t("journal_empty"), color = Ts.c.muted, style = MaterialTheme.typography.bodySmall)
@@ -198,6 +215,10 @@ fun ProfileScreen(nav: NavHostController, vm: ProfileViewModel = viewModel()) {
                 Divider()
                 SwitchRow(Icons.Rounded.Language, t("news_english"), t("news_english_s"), settings.newsEnglish) { on ->
                     vm.store.updateSettings { it.copy(newsEnglish = on) }
+                }
+                Divider()
+                SwitchRow(Icons.Rounded.Bolt, t("live_setting"), t("live_setting_s"), settings.livePrices) { on ->
+                    vm.store.updateSettings { it.copy(livePrices = on) }
                 }
                 Divider()
                 SwitchRow(Icons.Rounded.Notifications, t("ch_signal"), t("ch_signal_d"), settings.alerts) { on ->

@@ -1,5 +1,10 @@
 package com.tradescope.app.ui.analysis
 
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.SharingStarted
+import com.tradescope.app.data.Tick
+import com.tradescope.app.data.LiveFeed
 import com.tradescope.app.engine.t
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -34,6 +39,16 @@ class AnalysisViewModel(symbol: String) : ViewModel() {
 
     private val _state = MutableStateFlow(UiState())
     val state: StateFlow<UiState> = _state.asStateFlow()
+
+    /** Live price while the screen is visible (stops 5 s after it is hidden). */
+    val live: StateFlow<Tick?> =
+        (if (store.settings.value.livePrices) LiveFeed.single(asset) else emptyFlow())
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** Spot metal price next to a metal futures contract (gold, silver…). */
+    val spot: StateFlow<Tick?> =
+        (if (store.settings.value.livePrices) LiveFeed.spot(asset) else emptyFlow())
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     init { load() }
 

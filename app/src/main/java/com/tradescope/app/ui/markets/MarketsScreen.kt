@@ -1,5 +1,10 @@
 package com.tradescope.app.ui.markets
 
+import com.tradescope.app.ui.components.LiveDot
+import com.tradescope.app.ui.components.FlashingPrice
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.tradescope.app.ads.NativeAdCard
 import com.tradescope.app.ads.AdConfig
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -86,6 +91,8 @@ fun MarketsScreen(nav: NavHostController, vm: MarketsViewModel = viewModel()) {
 
     LaunchedEffect(list) { vm.load(list) }
     LaunchedEffect(list) { vm.autoRefresh { list } }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(list) { lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { vm.liveLoop(list) } }
 
     Column(Modifier.fillMaxSize()) {
         PullToRefreshBox(
@@ -248,7 +255,10 @@ fun AssetRow(a: Asset, q: Quote?, failed: Boolean, fav: Boolean, onClick: () -> 
         Column(horizontalAlignment = Alignment.End, modifier = Modifier.width(96.dp)) {
             when {
                 q != null -> {
-                    Text(Fmt.price(a, q.price), style = MaterialTheme.typography.titleSmall.merge(Tnum), fontWeight = FontWeight.Bold, maxLines = 1)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (q.live) { LiveDot(6.dp); Spacer(Modifier.width(5.dp)) }
+                        FlashingPrice(Fmt.price(a, q.price), q.price, MaterialTheme.typography.titleSmall.merge(Tnum), FontWeight.Bold)
+                    }
                     Spacer(Modifier.height(3.dp))
                     ChangePill(q.changePct)
                 }

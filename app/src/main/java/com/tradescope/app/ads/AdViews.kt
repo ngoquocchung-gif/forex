@@ -33,6 +33,7 @@ import com.google.android.gms.ads.nativead.MediaView
 import com.google.android.gms.ads.nativead.NativeAd
 import com.google.android.gms.ads.nativead.NativeAdView
 import com.tradescope.app.BuildConfig
+import com.tradescope.app.billing.Premium
 import com.tradescope.app.engine.t
 import com.tradescope.app.ui.theme.Ts
 
@@ -44,7 +45,8 @@ import com.tradescope.app.ui.theme.Ts
 @Composable
 fun BannerAd(modifier: Modifier = Modifier, collapsible: Boolean = false) {
     val ready by AdManager.ready.collectAsState()
-    if (!ready) return
+    val premium by Premium.activeFlow.collectAsState()
+    if (!ready || premium) return
     val ctx = LocalContext.current
     val width = LocalConfiguration.current.screenWidthDp
     AndroidView(
@@ -75,7 +77,8 @@ fun BannerAd(modifier: Modifier = Modifier, collapsible: Boolean = false) {
 fun NativeAdCard(slot: String, modifier: Modifier = Modifier, media: Boolean = false) {
     val ready by AdManager.ready.collectAsState()
     val version by NativePool.version.collectAsState()
-    if (!ready) return
+    val premium by Premium.activeFlow.collectAsState()
+    if (!ready || premium) return
     val ctx = LocalContext.current
     val ad = remember(slot, version) { NativePool.forSlot(ctx, slot) } ?: return
     val colors = NativeColors(

@@ -48,6 +48,9 @@ data class ChartMeta(
     val instrumentType: String?,
     val name: String?,
     val price: Double?,
+    /** Time of [price] at the exchange (epoch seconds) – used to tell live from delayed. */
+    val marketTime: Long? = null,
+    val prevClose: Double? = null,
 )
 
 data class ChartData(val meta: ChartMeta, val bars: List<Candle>)
@@ -60,7 +63,18 @@ data class Quote(
     val changePct: Double?,
     val spark: List<Double>,
     val t: Long,
-)
+    /** Set when [price] comes from the live feed and is real-time. */
+    val live: Boolean = false,
+) {
+    /** Same quote moved to a live price; the daily change keeps the same previous close. */
+    fun withLive(tick: Tick): Quote {
+        if (!tick.plausible(price)) return this
+        val prev = changePct?.let { price / (1 + it / 100) }
+        val chg = if (prev != null && prev > 0) (tick.price / prev - 1) * 100 else changePct
+        val sp = if (spark.isEmpty()) spark else spark.dropLast(1) + tick.price
+        return copy(price = tick.price, changePct = chg, spark = sp, t = tick.exchangeMs / 1000, live = tick.isLive)
+    }
+}
 
 /** Yahoo Finance – endpoint chart công khai, không cần key. */
 object YahooApi {
@@ -96,6 +110,8 @@ object YahooApi {
             instrumentType = m.str("instrumentType"),
             name = m.str("shortName") ?: m.str("longName"),
             price = m.dbl("regularMarketPrice"),
+            marketTime = (m?.get("regularMarketTime") as? JsonPrimitive)?.longOrNull,
+            prevClose = m.dbl("previousClose") ?: m.dbl("chartPreviousClose"),
         )
         val ts = res.arr("timestamp")?.map { (it as? JsonPrimitive)?.longOrNull } ?: emptyList()
         val q = res.obj("indicators").arr("quote")?.firstOrNull()
@@ -124,6 +140,14 @@ object YahooApi {
             if (qt == "OPTION") return@mapNotNull null
             SearchHit(sym, it.str("shortname") ?: it.str("longname") ?: sym, qt, it.str("exchDisp") ?: it.str("exchange") ?: "")
         } ?: emptyList()
+    }
+
+    /** Latest price only (small request: 1 daily bar) – used by the live feed. */
+    fun live(symbol: String): Tick? {
+        val cd = chart(symbol, "1d", "1d", 2)
+        val p = cd.meta.price ?: cd.bars.lastOrNull()?.c ?: return null
+        val t = cd.meta.marketTime ?: cd.bars.lastOrNull()?.t ?: return null
+        return Tick(symbol, p, t * 1000, "Yahoo")
     }
 
     /** Giá + % thay đổi so với phiên trước + sparkline. */
