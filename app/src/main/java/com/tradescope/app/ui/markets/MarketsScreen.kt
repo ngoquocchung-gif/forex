@@ -1,5 +1,7 @@
 package com.tradescope.app.ui.markets
 
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import com.tradescope.app.ui.components.LiveDot
 import com.tradescope.app.ui.components.FlashingPrice
 import androidx.lifecycle.repeatOnLifecycle
@@ -249,7 +251,9 @@ fun AssetRow(a: Asset, q: Quote?, failed: Boolean, fav: Boolean, onClick: () -> 
             Text(a.desc, color = Ts.c.muted, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (q != null) {
-            Sparkline(q.spark, Modifier.width(56.dp).height(28.dp))
+            // Sparkline only when there is room (hidden with a large system font / narrow screen)
+            if (LocalDensity.current.fontScale <= 1.15f && LocalConfiguration.current.screenWidthDp >= 360)
+                Sparkline(q.spark, Modifier.width(56.dp).height(28.dp))
             Spacer(Modifier.width(10.dp))
         }
         Column(horizontalAlignment = Alignment.End, modifier = Modifier.width(96.dp)) {
