@@ -1,5 +1,7 @@
 package com.tradescope.app.ui.analysis
 
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
 import kotlin.math.min
 import kotlin.math.max
 import com.tradescope.app.ui.components.LiveDot
@@ -172,7 +174,8 @@ fun AnalysisScreen(symbol: String, nav: NavHostController) {
                         Spacer(Modifier.width(10.dp))
                         Column {
                             Text(a.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(a.symbol + " · " + a.type.label, style = MaterialTheme.typography.labelSmall, color = Ts.c.muted)
+                            Text(a.symbol + " · " + a.type.label, style = MaterialTheme.typography.labelSmall, color = Ts.c.muted,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 },
@@ -515,14 +518,15 @@ private fun ScenarioCard(an: Analysis) {
 
 @Composable
 private fun ScenarioRow(name: String, col: Color, trigger: String, target: String) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.width(4.dp).height(36.dp).clip(RoundedCornerShape(2.dp)).background(col))
+    // Stacked (name / condition / target) so nothing gets squeezed, whatever the font size or language
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).padding(vertical = 6.dp)) {
+        Box(Modifier.width(4.dp).fillMaxHeight().clip(RoundedCornerShape(2.dp)).background(col))
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
             Text(name, style = MaterialTheme.typography.labelLarge, color = col)
             Text(trigger, style = MaterialTheme.typography.bodySmall)
+            Text(target, style = MaterialTheme.typography.labelMedium.merge(Tnum), color = Ts.c.muted)
         }
-        Text(target, style = MaterialTheme.typography.labelMedium.merge(Tnum), color = Ts.c.muted)
     }
 }
 
