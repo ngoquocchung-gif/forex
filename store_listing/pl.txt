@@ -1,0 +1,35 @@
+TITLE (≤30):
+TradeScope: Analiza rynku
+
+SHORT DESCRIPTION (≤80):
+Sygnały, strefy wejścia i alerty dla forex, złota, akcji, indeksów i krypto.
+
+FULL DESCRIPTION (≤4000):
+TradeScope w kilka sekund zamienia dane rynkowe w przejrzysty plan transakcji – dla forex, złota i srebra, ropy i gazu, indeksów, tysięcy akcji, ETF i kryptowalut.
+
+DLA KAŻDEGO INSTRUMENTU
+• Jasna ocena: Kupuj, Sprzedawaj lub Czekaj, z poziomem pewności
+• Strefa wejścia, stop loss i dwa cele z relacją zysku do ryzyka
+• Scenariusze wzrostowy, boczny i spadkowy z prawdopodobieństwami historycznymi
+• Trend na wielu interwałach i struktura rynku (BOS/CHoCH)
+• Order Blocki, FVG, Fibonacci, strefy premium/discount
+• Mapa płynności: szczyty i dołki poprzedniego dnia, tygodnia i miesiąca, zakres azjatycki
+• Widok międzyrynkowy: indeks dolara, S&P 500, VIX, złoto, obligacje, ropa, Bitcoin
+• Backtest sygnału i statystyki sezonowe
+• Podsumowanie prostym językiem
+
+NARZĘDZIA
+• Skaner sygnałów na wielu instrumentach
+• Śledzenie sygnałów z powiadomieniem, gdy cena dotrze do strefy
+• Alerty cenowe
+• Widżet na ekran główny
+• Kalendarz ekonomiczny z przypomnieniami o ważnych danych
+• Wiadomości rynkowe w Twoim języku
+• Kalkulator wielkości pozycji
+• Dziennik oceniający każdą analizę na podstawie rzeczywistych cen
+
+18 języków, jasny i ciemny motyw, bez zakładania konta.
+
+Bezpłatna z reklamami. Jeden zakup usuwa wszystkie reklamy.
+
+Zastrzeżenie: TradeScope dostarcza wyłącznie informacji, a nie porad inwestycyjnych. Ceny mogą być opóźnione. Handel instrumentami z dźwignią wiąże się z wysokim ryzykiem straty.

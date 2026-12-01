@@ -1,0 +1,35 @@
+TITLE (≤30):
+TradeScope: Phân tích giá
+
+SHORT DESCRIPTION (≤80):
+Tín hiệu, vùng vào lệnh và cảnh báo cho forex, vàng, cổ phiếu, chỉ số và crypto.
+
+FULL DESCRIPTION (≤4000):
+TradeScope biến dữ liệu thị trường thành một kế hoạch giao dịch rõ ràng chỉ trong vài giây – cho forex, vàng bạc, dầu khí, chỉ số chứng khoán, hàng nghìn cổ phiếu, ETF và crypto.
+
+VỚI MỖI SẢN PHẨM, BẠN CÓ
+• Khuyến nghị rõ ràng: Mua, Bán hoặc Đứng ngoài, kèm độ tin cậy
+• Vùng vào lệnh, cắt lỗ và 2 mục tiêu chốt lời với tỷ lệ R:R
+• Kịch bản tăng, đi ngang, giảm kèm xác suất lịch sử
+• Xu hướng đa khung (tháng đến giờ) và cấu trúc thị trường (BOS/CHoCH)
+• Order Block, FVG, Fibonacci, vùng premium/discount
+• Bản đồ thanh khoản: đỉnh/đáy ngày, tuần, tháng trước, phiên Á, đỉnh/đáy bằng nhau
+• Liên thị trường: chỉ số USD, S&P 500, VIX, vàng, trái phiếu, dầu, Bitcoin
+• Kiểm định lịch sử tín hiệu và thống kê mùa vụ
+• Phần tóm tắt dễ hiểu cho người mới
+
+CÔNG CỤ
+• Quét tín hiệu: tìm cơ hội mạnh nhất trên nhiều sản phẩm
+• Theo dõi tín hiệu: báo khi giá vào vùng và đủ điều kiện vào lệnh
+• Cảnh báo giá: báo khi giá vượt mức bạn đặt
+• Widget màn hình chính cho mã yêu thích
+• Lịch kinh tế, nhắc trước tin quan trọng
+• Tin thị trường bằng ngôn ngữ của bạn
+• Máy tính khối lượng lệnh
+• Nhật ký tự chấm điểm mọi phân tích theo giá thực tế
+
+18 ngôn ngữ, giao diện tối/sáng, không cần tài khoản.
+
+Miễn phí, có quảng cáo. Mua một lần để bỏ toàn bộ quảng cáo.
+
+Lưu ý: TradeScope chỉ cung cấp thông tin tham khảo, không phải lời khuyên đầu tư. Giá có thể trễ. Giao dịch sản phẩm đòn bẩy có rủi ro mất vốn cao.

@@ -1,0 +1,35 @@
+TITLE (≤30):
+TradeScope: Marktanalyse
+
+SHORT DESCRIPTION (≤80):
+Signale, Einstiegszonen und Alarme für Forex, Gold, Aktien, Indizes und Krypto.
+
+FULL DESCRIPTION (≤4000):
+TradeScope macht aus Marktdaten in Sekunden einen klaren Trading-Plan – für Forex, Gold und Silber, Öl und Gas, Aktienindizes, Tausende Aktien, ETFs und Krypto.
+
+FÜR JEDEN WERT
+• Klares Ergebnis: Kaufen, Verkaufen oder Abwarten, mit Konfidenz
+• Einstiegszone, Stop-Loss und zwei Kursziele mit Chance-Risiko-Verhältnis
+• Bullen-, Seitwärts- und Bärenszenario mit historischen Wahrscheinlichkeiten
+• Trend über mehrere Zeitebenen und Marktstruktur (BOS/CHoCH)
+• Order Blocks, FVG, Fibonacci, Premium/Discount-Zonen
+• Liquiditätskarte: Hochs und Tiefs von Vortag, Vorwoche, Vormonat, Asien-Range
+• Intermarket: Dollar-Index, S&P 500, VIX, Gold, Anleihen, Öl, Bitcoin
+• Backtest des Signals und saisonale Statistik
+• Zusammenfassung in einfacher Sprache
+
+WERKZEUGE
+• Signal-Scanner über viele Werte
+• Signal-Tracking mit Benachrichtigung, wenn der Kurs deine Zone erreicht
+• Preisalarme
+• Widget für den Startbildschirm
+• Wirtschaftskalender mit Erinnerungen an wichtige Termine
+• Marktnachrichten in deiner Sprache
+• Positionsgrößenrechner
+• Journal, das jede Analyse mit echten Kursen bewertet
+
+18 Sprachen, helles und dunkles Design, kein Konto nötig.
+
+Kostenlos mit Werbung. Ein Kauf entfernt alle Anzeigen.
+
+Hinweis: TradeScope dient nur der Information und ist keine Anlageberatung. Kurse können verzögert sein. Der Handel mit gehebelten Produkten birgt ein hohes Verlustrisiko.

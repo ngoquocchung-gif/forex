@@ -1,0 +1,35 @@
+TITLE (≤30):
+TradeScope: Análise de mercado
+
+SHORT DESCRIPTION (≤80):
+Sinais, zonas de entrada e alertas para forex, ouro, ações, índices e cripto.
+
+FULL DESCRIPTION (≤4000):
+O TradeScope transforma dados de mercado em um plano de trading claro em segundos: forex, ouro e prata, petróleo e gás, índices, milhares de ações, ETFs e criptomoedas.
+
+PARA CADA ATIVO
+• Veredito claro: Comprar, Vender ou Aguardar, com nível de confiança
+• Zona de entrada, stop loss e dois alvos com relação risco/retorno
+• Cenários de alta, lateral e baixa com probabilidades históricas
+• Tendência em vários tempos gráficos e estrutura de mercado (BOS/CHoCH)
+• Order Blocks, FVG, Fibonacci, zonas premium/discount
+• Mapa de liquidez: máximas e mínimas do dia, semana e mês anteriores, faixa asiática
+• Visão intermercado: índice do dólar, S&P 500, VIX, ouro, títulos, petróleo, Bitcoin
+• Backtest do sinal e estatísticas sazonais
+• Resumo em linguagem simples
+
+FERRAMENTAS
+• Scanner de sinais em vários ativos
+• Acompanhamento de sinais com aviso quando o preço chega à sua zona
+• Alertas de preço
+• Widget na tela inicial
+• Calendário econômico com lembretes de notícias importantes
+• Notícias do mercado no seu idioma
+• Calculadora de tamanho de posição
+• Diário que avalia cada análise com preços reais
+
+18 idiomas, tema claro e escuro, sem necessidade de conta.
+
+Grátis com anúncios. Uma compra remove todos os anúncios.
+
+Aviso: o TradeScope oferece apenas informação, não recomendação de investimento. Os preços podem ter atraso. Operar produtos alavancados envolve alto risco de perda.

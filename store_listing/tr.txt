@@ -1,0 +1,35 @@
+TITLE (≤30):
+TradeScope: Piyasa Analizi
+
+SHORT DESCRIPTION (≤80):
+Forex, altın, hisse, endeks ve kripto için sinyal, giriş bölgesi ve alarmlar.
+
+FULL DESCRIPTION (≤4000):
+TradeScope piyasa verilerini saniyeler içinde net bir işlem planına dönüştürür: forex, altın ve gümüş, petrol ve gaz, endeksler, binlerce hisse, ETF ve kripto.
+
+HER ENSTRÜMAN İÇİN
+• Net karar: Al, Sat veya Bekle, güven seviyesiyle
+• Giriş bölgesi, zarar durdur ve risk/getiri oranlı iki hedef
+• Yükseliş, yatay ve düşüş senaryoları, tarihsel olasılıklarla
+• Çoklu zaman dilimi trendi ve piyasa yapısı (BOS/CHoCH)
+• Order Block, FVG, Fibonacci, premium/discount bölgeleri
+• Likidite haritası: önceki gün, hafta ve ayın zirve/dipleri, Asya aralığı
+• Piyasalar arası görünüm: dolar endeksi, S&P 500, VIX, altın, tahvil, petrol, Bitcoin
+• Sinyal geriye dönük testi ve mevsimsel istatistikler
+• Herkesin anlayacağı sade özet
+
+ARAÇLAR
+• Birçok enstrümanda sinyal tarayıcı
+• Fiyat bölgenize gelince bildiren sinyal takibi
+• Fiyat alarmları
+• Ana ekran widget'ı
+• Önemli haber hatırlatmalı ekonomik takvim
+• Kendi dilinizde piyasa haberleri
+• Pozisyon büyüklüğü hesaplayıcı
+• Her analizi gerçek fiyatlarla puanlayan günlük
+
+18 dil, açık ve koyu tema, hesap gerekmez.
+
+Reklamlarla ücretsiz. Tek bir satın alma tüm reklamları kaldırır.
+
+Uyarı: TradeScope yalnızca bilgi sunar, yatırım tavsiyesi değildir. Fiyatlar gecikmeli olabilir. Kaldıraçlı ürünlerle işlem yüksek kayıp riski taşır.

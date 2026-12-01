@@ -1,0 +1,35 @@
+TITLE (≤30):
+TradeScope: Analisis Pasar
+
+SHORT DESCRIPTION (≤80):
+Sinyal, zona masuk, dan peringatan untuk forex, emas, saham, indeks, dan kripto.
+
+FULL DESCRIPTION (≤4000):
+TradeScope mengubah data pasar menjadi rencana trading yang jelas dalam hitungan detik – untuk forex, emas dan perak, minyak dan gas, indeks, ribuan saham, ETF, dan kripto.
+
+UNTUK SETIAP INSTRUMEN
+• Kesimpulan jelas: Beli, Jual, atau Tunggu, dengan tingkat keyakinan
+• Zona masuk, stop loss, dan dua target dengan rasio risiko/imbal hasil
+• Skenario naik, sideways, dan turun dengan probabilitas historis
+• Tren multi-timeframe dan struktur pasar (BOS/CHoCH)
+• Order Block, FVG, Fibonacci, zona premium/discount
+• Peta likuiditas: high/low hari, minggu, dan bulan sebelumnya, rentang sesi Asia
+• Antarpasar: indeks dolar, S&P 500, VIX, emas, obligasi, minyak, Bitcoin
+• Backtest sinyal dan statistik musiman
+• Ringkasan dengan bahasa sederhana
+
+ALAT
+• Pemindai sinyal di banyak instrumen
+• Pemantauan sinyal dengan notifikasi saat harga mencapai zona Anda
+• Peringatan harga
+• Widget layar utama
+• Kalender ekonomi dengan pengingat berita penting
+• Berita pasar dalam bahasa Anda
+• Kalkulator ukuran posisi
+• Jurnal yang menilai setiap analisis dengan harga nyata
+
+18 bahasa, tema terang dan gelap, tanpa akun.
+
+Gratis dengan iklan. Sekali beli untuk menghapus semua iklan.
+
+Penafian: TradeScope hanya menyajikan informasi, bukan saran investasi. Harga bisa tertunda. Trading produk berleverage berisiko tinggi kehilangan uang.
