@@ -1,5 +1,8 @@
 package com.tradescope.app.ui
 
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.platform.LocalDensity
 import com.tradescope.app.engine.t
 import android.app.Activity
 import android.content.Context
@@ -108,7 +111,14 @@ fun AppRoot(pendingSymbol: String?, onPendingConsumed: () -> Unit) {
                                 }
                             },
                             icon = { Icon(tab.icon, contentDescription = t(tab.label)) },
-                            label = { Text(t(tab.label), maxLines = 1) },
+                            // Labels keep one line even with a very large system font: size is capped at 1.15×
+                            label = {
+                                val fs = LocalDensity.current.fontScale
+                                Text(
+                                    t(tab.label), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
+                                    style = MaterialTheme.typography.labelMedium.copy(fontSize = (12f * minOf(fs, 1.15f) / fs).sp),
+                                )
+                            },
                             colors = NavigationBarItemDefaults.colors(
                                 selectedIconColor = MaterialTheme.colorScheme.primary,
                                 selectedTextColor = MaterialTheme.colorScheme.primary,
