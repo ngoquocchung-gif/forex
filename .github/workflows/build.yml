@@ -8,6 +8,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
     steps:
       - uses: actions/checkout@v5
 
@@ -48,13 +50,36 @@ jobs:
 
       - name: Build debug APK
         working-directory: ${{ steps.proj.outputs.dir }}
-        run: gradle --no-daemon --stacktrace assembleDebug
+        run: |
+          # retry once: dependency downloads on CI sometimes fail temporarily
+          gradle --no-daemon --stacktrace assembleDebug || { echo "Retrying in 30 s…"; sleep 30; gradle --no-daemon --stacktrace --refresh-dependencies assembleDebug; }
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: TradeScope-debug-apk
           path: ${{ steps.proj.outputs.dir }}/app/build/outputs/apk/debug/*.apk
+
+      - name: Build signed release AAB for Google Play (only if signing secrets are set)
+        if: ${{ env.KEYSTORE_BASE64 != '' }}
+        working-directory: ${{ steps.proj.outputs.dir }}
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > upload.jks
+          printf 'storeFile=upload.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > keystore.properties
+          gradle --no-daemon --stacktrace bundleRelease
+          rm -f upload.jks keystore.properties
+
+      - name: Upload release AAB
+        if: ${{ env.KEYSTORE_BASE64 != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: TradeScope-release-aab
+          path: ${{ steps.proj.outputs.dir }}/app/build/outputs/bundle/release/*.aab
 
       - name: Upload build reports (on failure)
         if: failure()
