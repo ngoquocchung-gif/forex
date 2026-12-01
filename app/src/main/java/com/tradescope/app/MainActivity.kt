@@ -1,5 +1,7 @@
 package com.tradescope.app
 
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.platform.LocalDensity
 import android.Manifest
 import android.content.Intent
 import android.os.Build
@@ -43,7 +45,10 @@ class MainActivity : ComponentActivity() {
         setContent {
             val settings by TradeScopeApp.store.settings.collectAsStateWithLifecycle()
             val dir = if (I18n.lang.rtl) LayoutDirection.Rtl else LayoutDirection.Ltr
-            CompositionLocalProvider(LocalLayoutDirection provides dir) {
+            // Respect the user's font size, but cap it at 1.3× so dense trading screens keep their layout
+            val density = LocalDensity.current
+            val capped = Density(density.density, minOf(density.fontScale, 1.3f))
+            CompositionLocalProvider(LocalLayoutDirection provides dir, LocalDensity provides capped) {
                 TradeScopeTheme(themeMode = settings.theme) {
                     AppRoot(
                         pendingSymbol = pendingSymbol,
