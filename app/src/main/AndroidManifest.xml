@@ -29,6 +29,10 @@
         <meta-data
             android:name="com.google.android.gms.ads.flag.OPTIMIZE_AD_LOADING"
             android:value="true" />
+        <!-- Hide Google's "native ad validator" pop-up shown with test ads (real users never see it) -->
+        <meta-data
+            android:name="com.google.android.gms.ads.flag.NATIVE_AD_DEBUGGER_ENABLED"
+            android:value="false" />
 
         <!-- AdMob and Firebase Analytics both declare this; keep the AdMob one -->
         <property
