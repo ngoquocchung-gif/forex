@@ -121,6 +121,7 @@ private class NativeCardView(ctx: Context, withMedia: Boolean, c: NativeColors, 
     private val cta = Button(ctx).apply {
         isAllCaps = false; textSize = 14f; setTextColor(c.onBrand); background = rounded(c.brand, 12)
         minHeight = dp(40); minimumHeight = dp(40); stateListAnimator = null
+        setPadding(dp(12), dp(8), dp(12), dp(8)); maxLines = 1
     }
 
     init {
@@ -141,7 +142,7 @@ private class NativeCardView(ctx: Context, withMedia: Boolean, c: NativeColors, 
         root.addView(top)
         root.addView(body, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(8) })
         media?.let { root.addView(it, LinearLayout.LayoutParams(MATCH_PARENT, dp(170)).apply { topMargin = dp(10) }) }
-        root.addView(cta, LinearLayout.LayoutParams(MATCH_PARENT, dp(40)).apply { topMargin = dp(10) })
+        root.addView(cta, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(10) })
         adView.addView(root, LayoutParams(MATCH_PARENT, WRAP_CONTENT))
         addView(adView, LayoutParams(MATCH_PARENT, WRAP_CONTENT))
 
