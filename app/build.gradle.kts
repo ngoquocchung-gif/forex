@@ -112,6 +112,8 @@ dependencies {
     implementation(libs.user.messaging.platform)
     implementation(libs.billing)
     implementation(libs.okhttp)
+    // Ads/UMP pull an old Fragment; ≥ 1.3 is required for registerForActivityResult (release lint)
+    implementation(libs.androidx.fragment)
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.analytics)
     implementation(libs.firebase.crashlytics)
