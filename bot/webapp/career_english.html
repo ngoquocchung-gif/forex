@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self' blob: data:; media-src 'self' blob: data:; object-src 'none'; base-uri 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Career English · English AI Tutor</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="exam.css">
+<link rel="stylesheet" href="practice.css">
+<link rel="stylesheet" href="career_english.css">
+</head>
+<body class="ex px ce" data-skill="writing">
+<header class="ex-app">
+  <button class="ex-back" id="exBack" data-i18n-attr="aria-label:wp.back" hidden>‹</button>
+  <div class="ex-app-t"><b id="exTitle" data-i18n="ce.title">Career English</b><small id="exSub"></small></div>
+</header>
+<main id="exView" class="ex-view px-view" aria-live="polite"></main>
+<script src="exam_core.js"></script>
+<script src="practice_core.js"></script>
+<script src="career_english.js"></script>
+<script src="career_english_lesson.js"></script>
+<script>(function () { const apply = () => { window.AppI18n.apply(document); document.title = window.AppI18n.t('ce.title') + ' · English AI Tutor'; }; window.addEventListener('app-lang', apply); apply(); })();</script>
+</body>
+</html>

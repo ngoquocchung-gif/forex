@@ -1,0 +1,245 @@
+{
+  "schema": 1,
+  "verified_at": "2026-12-06",
+  "note": "Một nguồn cấu hình model Gemini cho Python (bot/system/model_registry.py) và JS (www/models.json). Danh sách seeds CHỈ là gợi ý khởi đầu + dự phòng khi offline; nguồn quyết định là Models API (ListModels/models.get) với key của người học. Sửa file này không cần sửa code.",
+  "sources": [
+    "https://ai.google.dev/gemini-api/docs/models",
+    "https://ai.google.dev/gemini-api/docs/changelog",
+    "https://blog.google/innovation-and-ai/technology/developers-tools/build-with-gemini-4-hydrogen/",
+    "https://aistudio.google.com/docs/models/gemini-4-live-translate"
+  ],
+  "seeds": {
+    "text": [
+      "gemini-4-hydrogen",
+      "gemini-4-argon",
+      "gemini-3.8-flash",
+      "gemini-3.6-flash",
+      "gemini-3.5-flash-lite",
+      "gemini-3.1-flash-lite"
+    ],
+    "tts": [
+      "gemini-3.8-flash-tts",
+      "gemini-3.8-flash-lite-tts",
+      "gemini-3.1-flash-tts-preview",
+      "gemini-2.5-flash-preview-tts"
+    ],
+    "live": [
+      "gemini-3.8-live",
+      "gemini-3.8-live-extended-thinking",
+      "gemini-3.1-flash-live-preview"
+    ],
+    "transcribe": [
+      "gemini-3.5-transcribe"
+    ],
+    "transcribe_live": [
+      "gemini-3.5-transcribe-live"
+    ],
+    "live_translate": [
+      "gemini-4-live-translate",
+      "gemini-3.5-live-translate-preview"
+    ],
+    "image": [
+      "gemini-nano-banana-2.1",
+      "gemini-3.1-flash-lite-image",
+      "gemini-3.1-flash-image"
+    ],
+    "embedding": [
+      "gemini-embedding-2",
+      "gemini-embedding-001"
+    ]
+  },
+  "family_rank": {
+    "4": [
+      "hydrogen",
+      "argon"
+    ]
+  },
+  "variant_rank": [
+    "",
+    "flash",
+    "pro",
+    "flash-lite",
+    "lite"
+  ],
+  "routed": {
+    "gemini-3.5-flash": "gemini-3.6-flash",
+    "gemini-3.7-flash": "gemini-3.8-flash"
+  },
+  "deprecated": [
+    "gemini-2.5-flash",
+    "gemini-2.5-flash-lite",
+    "gemini-3.1-flash-image"
+  ],
+  "legacy_until": {
+    "gemini-3.1-flash-tts-preview": "2026-12-18",
+    "gemini-2.5-flash-preview-tts": "2026-12-18"
+  },
+  "free_tier": {
+    "note": "Gợi ý model KHÔNG có gói miễn phí (theo trang giá chính thức Gemini API, đối chiếu 15/12/2026). Chỉ để xếp model miễn phí lên trước; nguồn quyết định là lỗi thật khi gọi (HTTP 429 'limit: 0' hoặc báo cần billing) và mục free/paid_only do Search trả về mỗi 24 giờ. Model chưa có trong danh sách vẫn được thử bình thường.",
+    "paid_only": [
+      "gemini-3.1-pro-preview",
+      "gemini-3.1-pro-preview-customtools",
+      "gemini-3.1-flash-image",
+      "gemini-3-pro-image",
+      "gemini-2.5-flash-image",
+      "gemini-2.5-pro-preview-tts",
+      "gemini-2.0-flash-lite",
+      "gemini-2.5-computer-use-preview-10-2025"
+    ],
+    "paid_only_patterns": [
+      "(^|-)pro-image($|-)",
+      "(^|-)pro-preview-tts$"
+    ]
+  },
+  "profiles": {
+    "newest": "Model mới nhất đang hoạt động dùng trước (tác vụ cần chất lượng).",
+    "lite": "Ưu tiên dòng lite mới nhất đang hoạt động (có 'lite' trong tên) dù có model không-lite mới hơn; hết lite mới lùi về danh sách newest."
+  },
+  "default_profile": {
+    "text": "lite",
+    "tts": "lite",
+    "live": "newest",
+    "transcribe": "newest",
+    "transcribe_live": "newest",
+    "live_translate": "newest",
+    "image": "newest",
+    "embedding": "newest"
+  },
+  "features": {
+    "lesson_create": {
+      "category": "text",
+      "profile": "newest",
+      "where": "Tạo bài (taobai/hoc_homnay qua vip_lesson_core.js, lesson_factory.py)"
+    },
+    "lesson_tts": {
+      "category": "tts",
+      "profile": "newest",
+      "where": "Audio bài học một file (vip_lesson_core.synthesizeOnce) — đúng 1 request"
+    },
+    "teacher_live": {
+      "category": "live",
+      "profile": "newest",
+      "where": "Giáo viên AI Live (live_teacher.py, live_teacher.js)"
+    },
+    "voice_live": {
+      "category": "live",
+      "profile": "newest",
+      "where": "Một lượt Gemini Live khi gửi voice (live_audio.py)"
+    },
+    "writing_grade": {
+      "category": "text",
+      "profile": "newest",
+      "where": "Chấm bài viết (commands/writing.py)"
+    },
+    "chat": {
+      "category": "text",
+      "profile": "lite",
+      "where": "Hội thoại/gia sư chat (commands/chat.py)"
+    },
+    "quick_fix": {
+      "category": "text",
+      "profile": "lite",
+      "where": "Sửa câu nhanh, ngữ pháp, quiz, từ vựng, nghe (commands/*)"
+    },
+    "speaking_feedback": {
+      "category": "text",
+      "profile": "lite",
+      "where": "Chấm nói từ audio (ai.transcribe_and_feedback)"
+    },
+    "translate": {
+      "category": "text",
+      "profile": "lite",
+      "where": "Dịch (live_translator.js, GEMINI_TRANSLATION_MODEL)"
+    },
+    "vocab6000_enrich": {
+      "category": "text",
+      "profile": "lite",
+      "where": "Enrich 6000 từ (vocab6000_ai.py, vocab6000.py)"
+    },
+    "career_course": {
+      "category": "text",
+      "profile": "newest",
+      "where": "Career English: lộ trình/outline khóa học, nhận diện nghề tự nhập (career_english.py)"
+    },
+    "career_lesson": {
+      "category": "text",
+      "profile": "newest",
+      "where": "Career English: nội dung một bài học chuyên ngành, chỉ tạo khi mở bài (career_english.py)"
+    },
+    "career_grade": {
+      "category": "text",
+      "profile": "newest",
+      "where": "Career English: chấm viết/nói theo 9 tiêu chí, kèm âm thanh khi chấm nói (career_english.py)"
+    },
+    "career_l10n": {
+      "category": "text",
+      "profile": "lite",
+      "where": "Career English: lớp bản địa hóa ngôn ngữ hỗ trợ, có cache (career_english.py)"
+    },
+    "career_test": {
+      "category": "text",
+      "profile": "lite",
+      "where": "Career English: bài kiểm tra đầu vào (career_english.py)"
+    },
+    "career_roleplay": {
+      "category": "text",
+      "profile": "lite",
+      "where": "Career English: nhập vai công việc từng lượt (career_english.py)"
+    },
+    "transcript_analysis": {
+      "category": "text",
+      "profile": "lite",
+      "where": "Phân tích transcript nền (transcript_analysis.py)"
+    },
+    "model_search": {
+      "category": "text",
+      "profile": "lite",
+      "where": "Request Google Search tìm model (tối đa 1 lần/24 giờ)"
+    },
+    "vip_content": {
+      "category": "text",
+      "profile": "lite",
+      "where": "Trang VIP IELTS/SAT (vip.html, MODELS)"
+    },
+    "short_tts": {
+      "category": "tts",
+      "profile": "lite",
+      "where": "Đọc câu ngắn/từ vựng (tts.synthesize*, vip.html TTS_MODELS)"
+    },
+    "transcribe": {
+      "category": "transcribe",
+      "profile": "newest",
+      "where": "Căn thời gian audio bài học (vip_lesson_core.js), phiên dịch batch"
+    },
+    "transcribe_live": {
+      "category": "transcribe_live",
+      "profile": "newest",
+      "where": "Phiên dịch Live (live_translator.js)"
+    },
+    "live_translate": {
+      "category": "live_translate",
+      "profile": "newest",
+      "where": "Phiên dịch hai chiều (live_interpreter.js)"
+    }
+  },
+  "thinking": {
+    "default_level": "low",
+    "levels": [
+      "minimal",
+      "low",
+      "medium",
+      "high"
+    ],
+    "supported_patterns": [
+      "^gemini-([3-9]|[1-9][0-9])(\\.|-)"
+    ],
+    "note": "Gửi thinkingConfig.thinkingLevel (mặc định low) chỉ cho model văn bản khớp mẫu này hoặc Models API báo thinking=true; model báo 400 thì gửi lại 1 lần không có trường đó và ghi nhớ. GEMINI_THINKING_LEVEL=off để tắt."
+  },
+  "voices": [
+    "Kore",
+    "Achernar",
+    "Algenib",
+    "Enceladus",
+    "Fenrir"
+  ]
+}
