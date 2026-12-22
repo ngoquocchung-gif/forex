@@ -58,6 +58,18 @@ object AdConfig {
     const val NATIVE_POOL_SIZE = 3
     const val NATIVE_MAX_AGE_MS = 55 * 60_000L
     const val NATIVE_MAX_SLOTS = 12
+    /** A native request that never reports back is considered lost after this time. */
+    const val NATIVE_LOAD_TIMEOUT_MS = 60_000L
+    /** Must be shorter than the first retry delay. */
+    const val NATIVE_PAUSE_AFTER_FAIL_MS = 25_000L
+
+    /** Interstitial and rewarded ads expire one hour after loading; drop them a little earlier. */
+    const val FULLSCREEN_MAX_AGE_MS = 55 * 60_000L
+
+    /** Waiting times after a failed request (real ads often return "no fill"; test ads never do). */
+    private val RETRY_DELAYS_MS = longArrayOf(30_000, 60_000, 120_000, 300_000, 600_000)
+    /** Delay before retry number [attempt] (0-based), or null when it is time to give up. */
+    fun retryDelay(attempt: Int): Long? = RETRY_DELAYS_MS.getOrNull(attempt)
 
     /** Collapsible banner (higher eCPM) at most once per this interval; plain adaptive banner otherwise. */
     const val COLLAPSIBLE_MIN_GAP_MS = 3 * 60_000L
@@ -70,6 +82,19 @@ object AdConfig {
 
     /** Native placements inside lists: first ad after [first] rows, then every [every] rows. */
     fun nativeAt(index: Int, first: Int, every: Int): Boolean = index >= first - 1 && (index - (first - 1)) % every == 0
+}
+
+/** Repeats a failed ad request a few times, each time waiting longer, so ad servers are never hammered. */
+internal class AdRetry(private val main: Handler, private val load: () -> Unit) {
+    private var attempt = 0
+    private val task = Runnable { if (AdManager.inForeground) load() }   // back in the app → AdManager.loadMissing()
+    fun failed() {
+        val delay = AdConfig.retryDelay(attempt) ?: return
+        attempt++
+        main.removeCallbacks(task)
+        main.postDelayed(task, delay)
+    }
+    fun reset() { attempt = 0; main.removeCallbacks(task) }
 }
 
 /**
@@ -94,12 +119,16 @@ object AdManager {
     private var started = 0
     private var backgroundAt = 0L
     private var sessionStart = System.currentTimeMillis()
-    private val processStart = System.currentTimeMillis()
+    /** First time a screen of the app was shown in this process (0 = only background work so far). */
+    private var coldStartAt = 0L
     private var launches = 0
     private var coldStartPending = true
     private var suppressAppOpen = false
     private var fullScreenShowing = false
     private var lastFullScreenAt = 0L
+
+    /** True while one of the app's screens (or a full-screen ad) is visible. */
+    val inForeground: Boolean get() = started > 0
 
     fun request(): AdRequest = AdRequest.Builder().build()
 
@@ -107,11 +136,9 @@ object AdManager {
     /** Call once from Application.onCreate. */
     fun attach(application: Application) {
         app = application
-        val prefs = application.getSharedPreferences("ads", Context.MODE_PRIVATE)
-        launches = prefs.getInt("launches", 0) + 1
-        prefs.edit().putInt("launches", launches).apply()
         application.registerActivityLifecycleCallbacks(object : Application.ActivityLifecycleCallbacks {
             override fun onActivityStarted(a: Activity) {
+                if (coldStartAt == 0L) onColdStart()
                 started++
                 if (!isAdActivity(a)) current = WeakReference(a)
                 if (started == 1) onForeground()
@@ -128,6 +155,18 @@ object AdManager {
         })
     }
 
+    /**
+     * Runs when the first screen opens, not when the process starts: WorkManager and the widget also start
+     * the process in the background, which used to count as a "launch" and use up the cold-start window.
+     */
+    private fun onColdStart() {
+        coldStartAt = System.currentTimeMillis()
+        sessionStart = coldStartAt
+        val prefs = app.getSharedPreferences("ads", Context.MODE_PRIVATE)
+        launches = prefs.getInt("launches", 0) + 1
+        prefs.edit().putInt("launches", launches).apply()
+    }
+
     private fun isAdActivity(a: Activity) = !a.javaClass.name.startsWith("com.tradescope")
     private fun activity(): Activity? = current?.get()?.takeIf { !it.isFinishing && !it.isDestroyed }
 
@@ -142,6 +181,7 @@ object AdManager {
         if (backgroundAt == 0L) return                   // cold start is handled when the ad loads
         val away = now - backgroundAt
         backgroundAt = 0L
+        loadMissing()
         if (away > 30 * 60_000L) sessionStart = now
         if (suppressAppOpen) { suppressAppOpen = false; return }
         if (away >= AdConfig.APP_OPEN_MIN_BACKGROUND_MS) main.postDelayed({ showAppOpenIfAllowed() }, 250)
@@ -155,15 +195,19 @@ object AdManager {
         val params = ConsentRequestParameters.Builder().build()
         info.requestConsentInfoUpdate(activity, params, {
             UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity) { err ->
+                AdDiag.consent = err?.message
                 if (err != null) Log.w(TAG, "Consent: ${err.message}")
                 if (info.canRequestAds()) initAds(activity)
             }
         }, { err ->
+            AdDiag.consent = err.message
             Log.w(TAG, "Consent update error: ${err.message}")
             initAds(activity)
         })
         if (info.canRequestAds()) initAds(activity)
     }
+
+    val canRequestAds: Boolean get() = consentInfo?.canRequestAds() == true
 
     val privacyOptionsRequired: Boolean
         get() = consentInfo?.privacyOptionsRequirementStatus == ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED
@@ -181,14 +225,23 @@ object AdManager {
             MobileAds.initialize(appCtx) {
                 main.post {
                     _ready.value = true
-                    loadAppOpen()
-                    loadInterstitial()
-                    loadRewarded()
-                    NativePool.fill(appCtx)
+                    loadMissing()
                 }
             }
         }.start()
     }
+
+    /** Requests every format that has no usable ad (after start-up and each time the user comes back). */
+    private fun loadMissing() {
+        if (!_ready.value || Premium.active) return
+        appOpenRetry.reset(); interstitialRetry.reset(); rewardedRetry.reset()
+        loadAppOpen()
+        loadInterstitial()
+        loadRewarded()
+        NativePool.refill(app)
+    }
+
+    private fun expired(loadedAt: Long) = System.currentTimeMillis() - loadedAt > AdConfig.FULLSCREEN_MAX_AGE_MS
 
     private fun fullScreenAllowed(now: Long = System.currentTimeMillis()) =
         !fullScreenShowing && now - lastFullScreenAt >= AdConfig.FULLSCREEN_COOLDOWN_MS
@@ -198,20 +251,25 @@ object AdManager {
     private var appOpenLoadedAt = 0L
     private var loadingAppOpen = false
     private var lastAppOpenAt = 0L
+    private val appOpenRetry = AdRetry(main) { loadAppOpen() }
 
     private fun loadAppOpen() {
-        if (!_ready.value || loadingAppOpen || appOpen != null) return
+        if (!_ready.value || loadingAppOpen || appOpen != null || Premium.active) return
         loadingAppOpen = true
         AppOpenAd.load(app, BuildConfig.ADMOB_APP_OPEN_ID, request(), object : AppOpenAd.AppOpenAdLoadCallback() {
             override fun onAdLoaded(ad: AppOpenAd) {
                 appOpen = ad; appOpenLoadedAt = System.currentTimeMillis(); loadingAppOpen = false
+                appOpenRetry.reset(); AdDiag.loaded(AdDiag.APP_OPEN)
                 // Cold start: show only if it arrived quickly and this is not the very first launch.
                 if (coldStartPending) {
                     coldStartPending = false
-                    if (launches >= 2 && System.currentTimeMillis() - processStart <= AdConfig.APP_OPEN_COLD_START_WINDOW_MS) showAppOpenIfAllowed()
+                    if (launches >= 2 && System.currentTimeMillis() - coldStartAt <= AdConfig.APP_OPEN_COLD_START_WINDOW_MS) showAppOpenIfAllowed()
                 }
             }
-            override fun onAdFailedToLoad(e: LoadAdError) { loadingAppOpen = false; coldStartPending = false }
+            override fun onAdFailedToLoad(e: LoadAdError) {
+                loadingAppOpen = false; coldStartPending = false
+                AdDiag.failed(AdDiag.APP_OPEN, e); appOpenRetry.failed()
+            }
         })
     }
 
@@ -234,17 +292,26 @@ object AdManager {
 
     // ================================================================ interstitial
     private var interstitial: InterstitialAd? = null
+    private var interstitialLoadedAt = 0L
     private var loadingInterstitial = false
+    private val interstitialRetry = AdRetry(main) { loadInterstitial() }
     private var breaks = 0
     private var shownDay: LocalDate = LocalDate.now()
     private var shownToday = 0
 
     private fun loadInterstitial() {
-        if (interstitial != null || loadingInterstitial || !_ready.value) return
+        if (interstitial != null && expired(interstitialLoadedAt) && !fullScreenShowing) interstitial = null
+        if (interstitial != null || loadingInterstitial || !_ready.value || Premium.active) return
         loadingInterstitial = true
         InterstitialAd.load(app, BuildConfig.ADMOB_INTERSTITIAL_ID, request(), object : InterstitialAdLoadCallback() {
-            override fun onAdLoaded(ad: InterstitialAd) { interstitial = ad; loadingInterstitial = false }
-            override fun onAdFailedToLoad(e: LoadAdError) { interstitial = null; loadingInterstitial = false }
+            override fun onAdLoaded(ad: InterstitialAd) {
+                interstitial = ad; interstitialLoadedAt = System.currentTimeMillis(); loadingInterstitial = false
+                interstitialRetry.reset(); AdDiag.loaded(AdDiag.INTERSTITIAL)
+            }
+            override fun onAdFailedToLoad(e: LoadAdError) {
+                interstitial = null; loadingInterstitial = false
+                AdDiag.failed(AdDiag.INTERSTITIAL, e); interstitialRetry.failed()
+            }
         })
     }
 
@@ -257,7 +324,7 @@ object AdManager {
         breaks++
         val now = System.currentTimeMillis()
         if (LocalDate.now() != shownDay) { shownDay = LocalDate.now(); shownToday = 0 }
-        val ad = interstitial
+        val ad = interstitial?.takeIf { !expired(interstitialLoadedAt) }
         val allowed = activity != null && ad != null &&
             breaks >= AdConfig.INTERSTITIAL_EVERY_N &&
             now - sessionStart >= AdConfig.SESSION_GRACE_MS &&
@@ -279,22 +346,31 @@ object AdManager {
 
     // ================================================================ rewarded
     private var rewarded: RewardedAd? = null
+    private var rewardedLoadedAt = 0L
     private var loadingRewarded = false
+    private val rewardedRetry = AdRetry(main) { loadRewarded() }
     private val _rewardedReady = MutableStateFlow(false)
     val rewardedReady: StateFlow<Boolean> = _rewardedReady
 
     fun loadRewarded() {
-        if (rewarded != null || loadingRewarded || !_ready.value) return
+        if (rewarded != null && expired(rewardedLoadedAt) && !fullScreenShowing) { rewarded = null; _rewardedReady.value = false }
+        if (rewarded != null || loadingRewarded || !_ready.value || Premium.active) return
         loadingRewarded = true
         RewardedAd.load(app, BuildConfig.ADMOB_REWARDED_ID, request(), object : RewardedAdLoadCallback() {
-            override fun onAdLoaded(ad: RewardedAd) { rewarded = ad; loadingRewarded = false; _rewardedReady.value = true }
-            override fun onAdFailedToLoad(e: LoadAdError) { rewarded = null; loadingRewarded = false; _rewardedReady.value = false }
+            override fun onAdLoaded(ad: RewardedAd) {
+                rewarded = ad; rewardedLoadedAt = System.currentTimeMillis(); loadingRewarded = false; _rewardedReady.value = true
+                rewardedRetry.reset(); AdDiag.loaded(AdDiag.REWARDED)
+            }
+            override fun onAdFailedToLoad(e: LoadAdError) {
+                rewarded = null; loadingRewarded = false; _rewardedReady.value = false
+                AdDiag.failed(AdDiag.REWARDED, e); rewardedRetry.failed()
+            }
         })
     }
 
     /** Shows a rewarded ad. [onReward] runs only when the user earns the reward. */
     fun showRewarded(activity: Activity, onReward: () -> Unit, onUnavailable: () -> Unit) {
-        val ad = rewarded
+        val ad = rewarded?.takeIf { !expired(rewardedLoadedAt) }
         if (ad == null) { loadRewarded(); onUnavailable(); return }
         ad.fullScreenContentCallback = object : FullScreenContentCallback() {
             override fun onAdDismissedFullScreenContent() {
@@ -331,26 +407,48 @@ object AdManager {
 object NativePool {
     private class Entry(val ad: NativeAd, val at: Long)
     private val queue = ArrayDeque<Entry>()
-    private val slots = LinkedHashMap<String, Entry>()
+    /** Access-ordered: when it is full, the slot used longest ago is dropped first. */
+    private val slots = LinkedHashMap<String, Entry>(16, 0.75f, true)
     private var loading = false
+    private var loadingSince = 0L
+    private var pausedUntil = 0L
     private val _version = MutableStateFlow(0)
     /** Bumps when a new ad arrives, so empty slots can retry. */
     val version: StateFlow<Int> = _version
 
+    private var retryCtx: Context? = null
+    private val retry = AdRetry(Handler(Looper.getMainLooper())) { retryCtx?.let { fill(it) } }
+
+    /** Like [fill], but also restarts the retry schedule (app start, user came back). */
+    fun refill(ctx: Context) { retry.reset(); pausedUntil = 0L; fill(ctx) }
+
     fun fill(ctx: Context) {
-        if (loading || !AdManager.ready.value || Premium.active) return
+        val now = System.currentTimeMillis()
+        if (loading && now - loadingSince < AdConfig.NATIVE_LOAD_TIMEOUT_MS) return
+        // After a failure wait for the retry; otherwise every list row that scrolls by would send a new request
+        if (now < pausedUntil) return
+        if (!AdManager.ready.value || Premium.active) return
         val need = AdConfig.NATIVE_POOL_SIZE - queue.size
         if (need <= 0) return
         loading = true
-        var pending = need
-        val loader = AdLoader.Builder(ctx.applicationContext, BuildConfig.ADMOB_NATIVE_ID)
+        loadingSince = now
+        retryCtx = ctx.applicationContext
+        lateinit var loader: AdLoader
+        loader = AdLoader.Builder(ctx.applicationContext, BuildConfig.ADMOB_NATIVE_ID)
             .forNativeAd { ad ->
                 queue.addLast(Entry(ad, System.currentTimeMillis()))
                 _version.value++
-                if (--pending <= 0) loading = false
+                retry.reset(); AdDiag.loaded(AdDiag.NATIVE)
+                // Google may return fewer ads than requested, so ask the loader instead of counting
+                if (!loader.isLoading) loading = false
             }
             .withAdListener(object : com.google.android.gms.ads.AdListener() {
-                override fun onAdFailedToLoad(e: LoadAdError) { loading = false }
+                override fun onAdFailedToLoad(e: LoadAdError) {
+                    loading = false
+                    pausedUntil = System.currentTimeMillis() + AdConfig.NATIVE_PAUSE_AFTER_FAIL_MS
+                    AdDiag.failed(AdDiag.NATIVE, e)
+                    if (queue.isEmpty()) retry.failed()
+                }
                 override fun onAdClicked() { AdManager.onAdClicked() }
             })
             .withNativeAdOptions(

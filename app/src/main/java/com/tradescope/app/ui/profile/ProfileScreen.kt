@@ -119,8 +119,8 @@ class ProfileViewModel : ViewModel() {
                 if (bars.isEmpty()) continue
                 withContext(Dispatchers.Default) { group.forEach { Journal.grade(it, bars, now) } }
             }
-            withContext(Dispatchers.IO) { store.saveJournal(list) }
-            _state.update { it.copy(entries = list.reversed(), stats = Journal.stats(list), grading = false) }
+            val saved = withContext(Dispatchers.IO) { store.mergeJournal(list) }
+            _state.update { it.copy(entries = saved.reversed(), stats = Journal.stats(saved), grading = false) }
         }
     }
 
@@ -140,6 +140,7 @@ fun ProfileScreen(nav: NavHostController, vm: ProfileViewModel = viewModel()) {
     var confirmClear by remember { mutableStateOf(false) }
     var showAbout by remember { mutableStateOf(false) }
     var showLang by remember { mutableStateOf(false) }
+    var versionTaps by remember { mutableStateOf(0) }
     val priceAlerts by vm.store.priceAlerts.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { vm.load(); vm.grade() }
 
@@ -249,12 +250,15 @@ fun ProfileScreen(nav: NavHostController, vm: ProfileViewModel = viewModel()) {
         }
         item {
             Text("TradeScope ${BuildConfig.VERSION_NAME} · " + t("data_sources"),
-                style = MaterialTheme.typography.labelSmall, color = Ts.c.muted, modifier = Modifier.fillMaxWidth().padding(8.dp))
+                style = MaterialTheme.typography.labelSmall, color = Ts.c.muted,
+                modifier = Modifier.fillMaxWidth().clickable { versionTaps++ }.padding(8.dp))
         }
     }
     BannerAd()
     }
 
+    // Hidden developer tool: tap the version line 7 times to see why ads do or don't load
+    if (versionTaps >= 7) AdDiagDialog(onDismiss = { versionTaps = 0 })
     if (confirmClear) AlertDialog(
         onDismissRequest = { confirmClear = false },
         title = { Text(t("clear_q")) },

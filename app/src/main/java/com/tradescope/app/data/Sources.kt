@@ -226,7 +226,7 @@ object NewsApi {
         // Google News thêm " - Tên báo" vào cuối tiêu đề
         val title = if (src.isNotEmpty() && rawTitle.endsWith(" - $src")) rawTitle.removeSuffix(" - $src") else rawTitle
         NewsItem(title, link, src.ifEmpty { "Google News" }, t)
-    }.toList()
+    }.distinctBy { it.link + it.title }.toList()   // danh sách tin dùng link + tiêu đề làm khóa, trùng khóa sẽ làm app văng
 
     /** Tìm tin theo ngôn ngữ/quốc gia của người dùng (Google News có bản cho từng vùng). */
     fun search(query: String, lang: I18n.Lang = I18n.lang, days: Int = 3): List<NewsItem> {

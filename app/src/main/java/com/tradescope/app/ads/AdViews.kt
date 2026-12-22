@@ -39,7 +39,8 @@ import com.tradescope.app.ui.theme.Ts
 
 /**
  * Adaptive anchored banner. Stays hidden (0 height) until an ad is actually loaded,
- * so the layout never shows an empty gap.
+ * so the layout never shows an empty gap. If there is no ad yet, it tries again a few times
+ * while the screen is open; a failed refresh keeps the banner that is already showing.
  * [collapsible] = request a collapsible banner (higher eCPM); used on the analysis screen.
  */
 @Composable
@@ -56,15 +57,30 @@ fun BannerAd(modifier: Modifier = Modifier, collapsible: Boolean = false) {
                 visibility = View.GONE
                 setAdSize(AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(ctx, width))
                 adUnitId = if (collapsible) BuildConfig.ADMOB_COLLAPSIBLE_ID else BuildConfig.ADMOB_BANNER_ID
+                val format = if (collapsible) AdDiag.COLLAPSIBLE else AdDiag.BANNER
+                var loadedOnce = false
+                var attempt = 0
+                val retry = object : Runnable {
+                    override fun run() {
+                        if (AdManager.inForeground) loadAd(AdManager.bannerRequest(collapsible))
+                        else postDelayed(this, 30_000)
+                    }
+                }
+                tag = retry
                 adListener = object : AdListener() {
-                    override fun onAdLoaded() { visibility = View.VISIBLE }
-                    override fun onAdFailedToLoad(e: LoadAdError) { visibility = View.GONE }
+                    override fun onAdLoaded() { loadedOnce = true; attempt = 0; visibility = View.VISIBLE; AdDiag.loaded(format) }
+                    override fun onAdFailedToLoad(e: LoadAdError) {
+                        AdDiag.failed(format, e)
+                        if (loadedOnce) return
+                        visibility = View.GONE
+                        AdConfig.retryDelay(attempt)?.let { attempt++; postDelayed(retry, it) }
+                    }
                     override fun onAdClicked() { AdManager.onAdClicked() }
                 }
                 loadAd(AdManager.bannerRequest(collapsible))
             }
         },
-        onRelease = { it.destroy() },
+        onRelease = { v -> (v.tag as? Runnable)?.let { v.removeCallbacks(it) }; v.destroy() },
     )
 }
 

@@ -101,7 +101,7 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
                         Notifier.show(applicationContext, Notifier.CH_SIGNAL, key.hashCode(), ev.title, ev.body, s.symbol)
                     }
                 }
-                store.saveSignals(list)
+                store.mergeSignals(list)
             }
         }
         // Cảnh báo giá: dùng nến M5 kể từ lúc đặt để không bỏ sót cú quét nhanh giữa 2 lần kiểm tra

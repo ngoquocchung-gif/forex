@@ -122,7 +122,7 @@ class MarketsViewModel : ViewModel() {
             val remote: List<SearchHit> = withContext(Dispatchers.IO) { runCatching { YahooApi.search(query) }.getOrDefault(emptyList()) }
             val extra = remote.filter { h -> local.none { it.symbol.equals(h.symbol, true) } }
                 .map { AssetCatalog.fromSearch(it.symbol, it.name, it.quoteType, it.exchange) }
-            _hits.value = local + extra
+            _hits.value = (local + extra).distinctBy { it.symbol }   // the list uses the symbol as its key
             _searching.value = false
         }
     }

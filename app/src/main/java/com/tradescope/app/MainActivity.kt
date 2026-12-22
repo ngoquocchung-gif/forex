@@ -38,7 +38,8 @@ class MainActivity : ComponentActivity() {
             statusBarStyle = SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
         )
         super.onCreate(savedInstanceState)
-        pendingSymbol = intent?.getStringExtra(EXTRA_SYMBOL)
+        // Only on a real start: after a rotation or theme change the old intent must not open the analysis again
+        if (savedInstanceState == null) pendingSymbol = intent?.getStringExtra(EXTRA_SYMBOL)
         // Android 13+ có thể đổi ngôn ngữ riêng cho app trong Cài đặt hệ thống → nạp lại
         TradeScopeApp.applyLanguage(this)
         AdManager.gatherConsentAndInit(this)

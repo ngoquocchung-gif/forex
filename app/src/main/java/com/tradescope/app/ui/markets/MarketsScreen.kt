@@ -92,8 +92,8 @@ fun MarketsScreen(nav: NavHostController, vm: MarketsViewModel = viewModel()) {
     val list = remember(cat, favAssets) { assetsOf(cat, favAssets) }
 
     LaunchedEffect(list) { vm.load(list) }
-    LaunchedEffect(list) { vm.autoRefresh { list } }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(list) { lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { vm.autoRefresh { list } } }
     LaunchedEffect(list) { lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { vm.liveLoop(list) } }
 
     Column(Modifier.fillMaxSize()) {

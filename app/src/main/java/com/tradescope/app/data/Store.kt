@@ -70,13 +70,21 @@ class Store(ctx: Context) {
         val cur = _favorites.value.toMutableList()
         if (a.symbol in cur) cur.remove(a.symbol) else {
             cur.add(a.symbol)
-            if (AssetCatalog.find(a.symbol) == null && _custom.value.none { it.symbol == a.symbol }) {
-                _custom.value = _custom.value + a
-                prefs.edit().putString("custom", Codec.assets(_custom.value)).apply()
-            }
+            keep(a)
         }
         _favorites.value = cur
         prefs.edit().putString("favorites", cur.joinToString("|")).apply()
+    }
+
+    /**
+     * Lưu lâu dài một mã không có trong danh mục (mở từ Tìm kiếm). Cần cho yêu thích, cảnh báo giá và theo dõi tín hiệu:
+     * nếu chỉ nằm trong bộ nhớ, khi app bị đóng thì tác vụ nền không tìm thấy mã và không bao giờ báo.
+     */
+    private fun keep(a: Asset) = synchronized(lock) {
+        if (AssetCatalog.find(a.symbol) == null && _custom.value.none { it.symbol == a.symbol }) {
+            _custom.value = _custom.value + a
+            prefs.edit().putString("custom", Codec.assets(_custom.value)).apply()
+        }
     }
 
     fun moveFavorite(from: Int, to: Int) {
@@ -106,6 +114,14 @@ class Store(ctx: Context) {
         journalFile.writeText(Codec.journal(list.takeLast(500)))
     }
 
+    /** Lưu kết quả chấm của [graded] mà không ghi đè các báo cáo được thêm / xóa trong lúc đang chấm. */
+    fun mergeJournal(graded: List<JournalEntry>): List<JournalEntry> = synchronized(lock) {
+        val byId = graded.associateBy { it.id }
+        val list = journal().map { byId[it.id] ?: it }
+        if (list.isNotEmpty()) saveJournal(list)
+        list
+    }
+
     /** Ghi báo cáo vào nhật ký (mỗi mã tối thiểu cách nhau 30 phút). */
     fun record(an: Analysis) {
         if (!an.ok || an.score == null || an.rv == null) return
@@ -118,7 +134,7 @@ class Store(ctx: Context) {
             val p = an.rv.pick
             list.add(
                 JournalEntry(
-                    id = System.currentTimeMillis(), symbol = an.asset.symbol, name = an.asset.name, t = an.nowSec,
+                    id = maxOf(System.currentTimeMillis(), (list.maxOfOrNull { it.id } ?: 0L) + 1), symbol = an.asset.symbol, name = an.asset.name, t = an.nowSec,
                     price = an.spot.price, score = an.score.total, verdict = an.rv.verdict, dir = p?.dir ?: 0,
                     entry = p?.entry ?: 0.0, sl = p?.sl ?: 0.0, tp1 = p?.tps?.getOrNull(0)?.price ?: 0.0,
                     tp2 = p?.tps?.getOrNull(1)?.price ?: 0.0, status = if (p == null) "none" else "pending",
@@ -149,7 +165,14 @@ class Store(ctx: Context) {
         _tracked.value = keep.map { it.symbol }.toSet()
     }
 
-    fun track(an: Analysis, on: Boolean) {
+    /** Lưu trạng thái mới của [updated] mà không ghi đè các mã vừa được bật / tắt theo dõi trong lúc tác vụ nền chạy. */
+    fun mergeSignals(updated: List<TrackedSignal>) = synchronized(lock) {
+        val byKey = updated.associateBy { it.symbol to it.reportT }
+        saveSignals(loadSignals().map { byKey[it.symbol to it.reportT] ?: it })
+    }
+
+    fun track(an: Analysis, on: Boolean): Unit = synchronized(lock) {
+        if (on) keep(an.asset)
         val list = loadSignals().filter { it.symbol != an.asset.symbol }.toMutableList()
         if (on) Tracker.fromAnalysis(an)?.let { list.add(it) }
         saveSignals(list)
@@ -174,7 +197,7 @@ class Store(ctx: Context) {
 
     /** Thêm cảnh báo; hướng (lên/xuống) tự xác định theo giá hiện tại. */
     fun addPriceAlert(a: Asset, level: Double, currentPrice: Double): PriceAlert {
-        register(a)
+        keep(a)
         val al = PriceAlert(System.currentTimeMillis(), a.symbol, level > currentPrice, level, System.currentTimeMillis() / 1000)
         savePriceAlerts(_priceAlerts.value + al)
         return al
