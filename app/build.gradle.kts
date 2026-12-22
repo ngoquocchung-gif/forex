@@ -26,11 +26,12 @@ android {
     compileSdk = 36
 
     defaultConfig {
+        // App tên Aupip, nhưng GIỮ mã gói cũ: đổi mã này thì Google Play coi là app khác, mất cập nhật và các gói Premium
         applicationId = "com.tradescope.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "1.0.2"
+        versionCode = 4
+        versionName = "1.0.3"
         manifestPlaceholders["admobAppId"] = prop("ADMOB_APP_ID")
         buildConfigField("String", "ADMOB_BANNER_ID", "\"${prop("ADMOB_BANNER_ID")}\"")
         buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\"${prop("ADMOB_INTERSTITIAL_ID")}\"")

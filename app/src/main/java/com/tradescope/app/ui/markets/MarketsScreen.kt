@@ -12,6 +12,7 @@ import com.tradescope.app.ads.AdConfig
 import androidx.compose.foundation.lazy.itemsIndexed
 import com.tradescope.app.engine.t
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -26,6 +27,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
@@ -57,12 +59,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
+import com.tradescope.app.R
 import com.tradescope.app.ads.BannerAd
 import com.tradescope.app.data.Quote
 import com.tradescope.app.engine.Asset
@@ -154,12 +158,15 @@ private fun Header(onSearch: () -> Unit) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier.size(40.dp).clip(RoundedCornerShape(12.dp))
-                    .background(Brush.linearGradient(listOf(Ts.c.brand, Ts.c.brand2))),
+                    .background(Brush.linearGradient(listOf(Color(0xFF1B2A5C), Color(0xFF0A0E1A)))),
                 contentAlignment = Alignment.Center,
-            ) { Text("TS", color = Color.White, fontWeight = FontWeight.Black) }
+            ) {
+                // Launcher artwork has a wide safe margin, so it is drawn larger than its box and clipped
+                Image(painterResource(R.drawable.ic_launcher_foreground), contentDescription = null, modifier = Modifier.requiredSize(62.dp))
+            }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text("TradeScope", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Text("Aupip", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 Text(t("tagline"), color = Ts.c.muted, style = MaterialTheme.typography.labelMedium)
             }
         }

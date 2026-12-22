@@ -16,5 +16,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "TradeScope"
+rootProject.name = "Aupip"
 include(":app")

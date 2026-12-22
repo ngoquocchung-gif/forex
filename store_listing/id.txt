@@ -1,11 +1,11 @@
 TITLE (≤30):
-TradeScope: Analisis Pasar
+Aupip: Analisis Forex & Emas
 
 SHORT DESCRIPTION (≤80):
 Sinyal, zona masuk, dan peringatan untuk forex, emas, saham, indeks, dan kripto.
 
 FULL DESCRIPTION (≤4000):
-TradeScope mengubah data pasar menjadi rencana trading yang jelas dalam hitungan detik – untuk forex, emas dan perak, minyak dan gas, indeks, ribuan saham, ETF, dan kripto.
+Aupip mengubah data pasar menjadi rencana trading yang jelas dalam hitungan detik – untuk forex, emas dan perak, minyak dan gas, indeks, ribuan saham, ETF, dan kripto.
 
 UNTUK SETIAP INSTRUMEN
 • Kesimpulan jelas: Beli, Jual, atau Tunggu, dengan tingkat keyakinan
@@ -30,6 +30,6 @@ ALAT
 
 18 bahasa, tema terang dan gelap, tanpa akun.
 
-Gratis dengan iklan. Sekali beli untuk menghapus semua iklan.
+Gratis dengan iklan. Premium menghapus semua iklan: langganan bulanan atau sekali beli untuk selamanya.
 
-Penafian: TradeScope hanya menyajikan informasi, bukan saran investasi. Harga bisa tertunda. Trading produk berleverage berisiko tinggi kehilangan uang.
+Penafian: Aupip hanya menyajikan informasi, bukan saran investasi. Harga bisa tertunda. Trading produk berleverage berisiko tinggi kehilangan uang.

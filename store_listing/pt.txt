@@ -1,11 +1,11 @@
 TITLE (≤30):
-TradeScope: Análise de mercado
+Aupip: Análise Forex e Ouro
 
 SHORT DESCRIPTION (≤80):
 Sinais, zonas de entrada e alertas para forex, ouro, ações, índices e cripto.
 
 FULL DESCRIPTION (≤4000):
-O TradeScope transforma dados de mercado em um plano de trading claro em segundos: forex, ouro e prata, petróleo e gás, índices, milhares de ações, ETFs e criptomoedas.
+O Aupip transforma dados de mercado em um plano de trading claro em segundos: forex, ouro e prata, petróleo e gás, índices, milhares de ações, ETFs e criptomoedas.
 
 PARA CADA ATIVO
 • Veredito claro: Comprar, Vender ou Aguardar, com nível de confiança
@@ -30,6 +30,6 @@ FERRAMENTAS
 
 18 idiomas, tema claro e escuro, sem necessidade de conta.
 
-Grátis com anúncios. Uma compra remove todos os anúncios.
+Grátis com anúncios. O Premium remove todos os anúncios: assinatura mensal ou compra única vitalícia.
 
-Aviso: o TradeScope oferece apenas informação, não recomendação de investimento. Os preços podem ter atraso. Operar produtos alavancados envolve alto risco de perda.
+Aviso: o Aupip oferece apenas informação, não recomendação de investimento. Os preços podem ter atraso. Operar produtos alavancados envolve alto risco de perda.

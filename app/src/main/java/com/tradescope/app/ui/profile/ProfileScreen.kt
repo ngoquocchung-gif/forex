@@ -249,7 +249,7 @@ fun ProfileScreen(nav: NavHostController, vm: ProfileViewModel = viewModel()) {
             }
         }
         item {
-            Text("TradeScope ${BuildConfig.VERSION_NAME} · " + t("data_sources"),
+            Text("Aupip ${BuildConfig.VERSION_NAME} · " + t("data_sources"),
                 style = MaterialTheme.typography.labelSmall, color = Ts.c.muted,
                 modifier = Modifier.fillMaxWidth().clickable { versionTaps++ }.padding(8.dp))
         }

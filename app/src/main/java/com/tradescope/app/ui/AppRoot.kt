@@ -29,6 +29,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -72,13 +75,14 @@ fun openUrl(ctx: Context, url: String) {
     runCatching { CustomTabsIntent.Builder().setShowTitle(true).build().launchUrl(ctx, Uri.parse(url)) }
 }
 
-/** Điều hướng tới màn phân tích (có thể chèn quảng cáo xen kẽ theo tần suất). */
+private const val ANALYSIS_ROUTE = "analysis/{sym}"
+
+/** Điều hướng tới màn phân tích. Không chèn quảng cáo ở đây: Google Play cấm quảng cáo bất ngờ khi người dùng vừa bấm mở nội dung. */
+@Suppress("UNUSED_PARAMETER")
 fun NavHostController.openAnalysis(ctx: Context, a: Asset) {
     TradeScopeApp.store.register(a)
     com.tradescope.app.Telemetry.event("analysis_open", "symbol" to a.symbol, "type" to a.type.name)
-    AdManager.maybeShowInterstitial(ctx.findActivity()) {
-        navigate("analysis/${Uri.encode(a.symbol)}") { launchSingleTop = true }
-    }
+    navigate("analysis/${Uri.encode(a.symbol)}") { launchSingleTop = true }
 }
 
 @Composable
@@ -87,6 +91,16 @@ fun AppRoot(pendingSymbol: String?, onPendingConsumed: () -> Unit) {
     val entry by nav.currentBackStackEntryAsState()
     val route = entry?.destination?.route
     val showBar = TABS.any { it.route == route }
+
+    // Closing an analysis = the user finished reading → natural break for a frequency-capped interstitial
+    val ctx = LocalContext.current
+    var lastRoute by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(route) {
+        if (route == null) return@LaunchedEffect
+        val closedAnalysis = lastRoute == ANALYSIS_ROUTE && route != ANALYSIS_ROUTE
+        lastRoute = route
+        if (closedAnalysis) AdManager.maybeShowInterstitial(ctx.findActivity()) {}
+    }
 
     LaunchedEffect(pendingSymbol) {
         if (pendingSymbol != null) {
@@ -146,7 +160,7 @@ fun AppRoot(pendingSymbol: String?, onPendingConsumed: () -> Unit) {
             composable("search",
                 enterTransition = { slideInHorizontally { it } }, exitTransition = { slideOutHorizontally { it } }) { SearchScreen(nav) }
             composable(
-                "analysis/{sym}",
+                ANALYSIS_ROUTE,
                 arguments = listOf(navArgument("sym") { type = NavType.StringType }),
                 enterTransition = { slideInHorizontally { it } },
                 popExitTransition = { slideOutHorizontally { it } },

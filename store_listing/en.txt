@@ -1,11 +1,11 @@
 TITLE (≤30):
-TradeScope: Market Analysis
+Aupip: Forex & Gold Analysis
 
 SHORT DESCRIPTION (≤80):
 Signals, entry zones and alerts for forex, gold, stocks, indices and crypto.
 
 FULL DESCRIPTION (≤4000):
-TradeScope turns raw market data into a clear trading plan in seconds – for forex, gold and silver, oil and gas, stock indices, thousands of stocks, ETFs and crypto.
+Aupip turns raw market data into a clear trading plan in seconds – for forex, gold and silver, oil and gas, stock indices, thousands of stocks, ETFs and crypto.
 
 WHAT YOU GET FOR EVERY ASSET
 • A clear verdict: Buy, Sell or Wait, with a 0–100% confidence level
@@ -30,6 +30,6 @@ TOOLS
 
 18 languages, dark and light themes, no account needed.
 
-Free with ads. One purchase removes all ads.
+Free with ads. Premium removes all ads: choose a monthly subscription or a one-time lifetime purchase.
 
-Disclaimer: TradeScope provides information and education only, not investment advice. Prices may be delayed. Trading leveraged products carries a high risk of losing money.
+Disclaimer: Aupip provides information and education only, not investment advice. Prices may be delayed. Trading leveraged products carries a high risk of losing money.

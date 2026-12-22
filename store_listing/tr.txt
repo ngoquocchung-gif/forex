@@ -1,11 +1,11 @@
 TITLE (≤30):
-TradeScope: Piyasa Analizi
+Aupip: Forex ve Altın Analizi
 
 SHORT DESCRIPTION (≤80):
 Forex, altın, hisse, endeks ve kripto için sinyal, giriş bölgesi ve alarmlar.
 
 FULL DESCRIPTION (≤4000):
-TradeScope piyasa verilerini saniyeler içinde net bir işlem planına dönüştürür: forex, altın ve gümüş, petrol ve gaz, endeksler, binlerce hisse, ETF ve kripto.
+Aupip piyasa verilerini saniyeler içinde net bir işlem planına dönüştürür: forex, altın ve gümüş, petrol ve gaz, endeksler, binlerce hisse, ETF ve kripto.
 
 HER ENSTRÜMAN İÇİN
 • Net karar: Al, Sat veya Bekle, güven seviyesiyle
@@ -30,6 +30,6 @@ ARAÇLAR
 
 18 dil, açık ve koyu tema, hesap gerekmez.
 
-Reklamlarla ücretsiz. Tek bir satın alma tüm reklamları kaldırır.
+Reklamlarla ücretsiz. Premium tüm reklamları kaldırır: aylık abonelik veya tek seferlik ömür boyu satın alma.
 
-Uyarı: TradeScope yalnızca bilgi sunar, yatırım tavsiyesi değildir. Fiyatlar gecikmeli olabilir. Kaldıraçlı ürünlerle işlem yüksek kayıp riski taşır.
+Uyarı: Aupip yalnızca bilgi sunar, yatırım tavsiyesi değildir. Fiyatlar gecikmeli olabilir. Kaldıraçlı ürünlerle işlem yüksek kayıp riski taşır.

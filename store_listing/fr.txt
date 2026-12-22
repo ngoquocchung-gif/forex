@@ -1,11 +1,11 @@
 TITLE (≤30):
-TradeScope : Analyse de marché
+Aupip : Analyse Forex et Or
 
 SHORT DESCRIPTION (≤80):
 Signaux, zones d'entrée et alertes pour forex, or, actions, indices et crypto.
 
 FULL DESCRIPTION (≤4000):
-TradeScope transforme les données de marché en un plan de trading clair en quelques secondes : forex, or et argent, pétrole et gaz, indices, des milliers d'actions, ETF et cryptos.
+Aupip transforme les données de marché en un plan de trading clair en quelques secondes : forex, or et argent, pétrole et gaz, indices, des milliers d'actions, ETF et cryptos.
 
 POUR CHAQUE ACTIF
 • Un verdict clair : Acheter, Vendre ou Attendre, avec niveau de confiance
@@ -30,6 +30,6 @@ OUTILS
 
 18 langues, thème clair et sombre, sans compte.
 
-Gratuit avec publicités. Un achat supprime toutes les publicités.
+Gratuit avec publicités. Premium supprime toutes les publicités : abonnement mensuel ou achat unique à vie.
 
-Avertissement : TradeScope fournit uniquement des informations, pas de conseil en investissement. Les prix peuvent être différés. Le trading de produits à effet de levier comporte un risque élevé de perte.
+Avertissement : Aupip fournit uniquement des informations, pas de conseil en investissement. Les prix peuvent être différés. Le trading de produits à effet de levier comporte un risque élevé de perte.

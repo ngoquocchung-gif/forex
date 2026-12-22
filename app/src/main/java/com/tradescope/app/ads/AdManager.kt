@@ -38,7 +38,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  * without making people uninstall the app (retention is what drives long-term revenue).
  */
 object AdConfig {
-    /** Interstitial: at most 1 per N "natural breaks" (open an analysis, finish a scan). */
+    /** Interstitial: at most 1 per N "natural breaks" (close an analysis, finish a scan). */
     const val INTERSTITIAL_EVERY_N = 2
     const val INTERSTITIAL_MIN_GAP_MS = 60_000L
     const val INTERSTITIAL_DAILY_CAP = 30
@@ -102,7 +102,7 @@ internal class AdRetry(private val main: Handler, private val load: () -> Unit) 
  *  - Adaptive banner at the bottom of every main screen; collapsible banner on the analysis screen.
  *  - Native ads blended into lists (markets, scan results, news, calendar, journal, analysis).
  *  - App-open ad when returning to the app.
- *  - Interstitial at natural breaks (opening an analysis, after a scan), frequency-capped.
+ *  - Interstitial at natural breaks (closing an analysis, after a scan), frequency-capped.
  *  - Rewarded: unlock whole-market scan (2 h) and unlimited signal tracking (24 h).
  *  - GDPR / UMP consent before any ad request.
  */
@@ -115,6 +115,8 @@ object AdManager {
 
     private lateinit var app: Application
     private var consentInfo: ConsentInformation? = null
+    /** The last consent update failed where a consent form is required, so no ad was requested yet. */
+    private var consentRetry = false
     private var current: WeakReference<Activity>? = null
     private var started = 0
     private var backgroundAt = 0L
@@ -181,6 +183,7 @@ object AdManager {
         if (backgroundAt == 0L) return                   // cold start is handled when the ad loads
         val away = now - backgroundAt
         backgroundAt = 0L
+        if (consentRetry) activity()?.let { gatherConsentAndInit(it) }
         loadMissing()
         if (away > 30 * 60_000L) sessionStart = now
         if (suppressAppOpen) { suppressAppOpen = false; return }
@@ -190,6 +193,7 @@ object AdManager {
     // ================================================================ consent + init
     /** Call in Activity.onCreate. */
     fun gatherConsentAndInit(activity: Activity) {
+        consentRetry = false
         val info = UserMessagingPlatform.getConsentInformation(activity)
         consentInfo = info
         val params = ConsentRequestParameters.Builder().build()
@@ -202,7 +206,10 @@ object AdManager {
         }, { err ->
             AdDiag.consent = err.message
             Log.w(TAG, "Consent update error: ${err.message}")
-            initAds(activity)
+            // No answer from the consent server: keep an earlier consent, or go on where no consent form is required.
+            // In the EEA / UK / Switzerland wait, and ask again when the user comes back to the app.
+            if (info.canRequestAds() || !ConsentRegion.formRequired(activity)) initAds(activity)
+            else consentRetry = true
         })
         if (info.canRequestAds()) initAds(activity)
     }
@@ -316,7 +323,7 @@ object AdManager {
     }
 
     /**
-     * Call at a natural break (opening an analysis, a finished scan). [onDone] always runs,
+     * Call at a natural break (a closed analysis, a finished scan). [onDone] always runs,
      * right away if no ad is shown, or after the ad is closed.
      */
     fun maybeShowInterstitial(activity: Activity?, onDone: () -> Unit) {

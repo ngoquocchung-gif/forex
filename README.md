@@ -1,7 +1,8 @@
-# TradeScope – App Android phân tích thị trường (miễn phí, có quảng cáo)
+# Aupip – App Android phân tích thị trường (miễn phí, có quảng cáo)
 
 Chuyển thể từ **eurusd_free_bot v3.5** (Telegram) sang app Android viết bằng Kotlin và Jetpack Compose (Material 3).
 App phân tích **mọi sản phẩm**: Forex, kim loại, năng lượng, chỉ số, cổ phiếu (Mỹ và Việt Nam, đuôi `.VN`), crypto, nông sản, ETF. Người dùng tìm được bất kỳ mã nào có trên Yahoo Finance.
+Tên cũ của app là TradeScope. Mã gói `com.tradescope.app` được giữ nguyên để Google Play vẫn nhận là cùng một app.
 App không cần API key. Toàn bộ dữ liệu lấy miễn phí từ Internet.
 
 ## 1. Lấy logic gì từ bot
@@ -39,7 +40,7 @@ Mỗi sản phẩm luôn có Yahoo làm nguồn dự phòng, và app luôn lấy
 - **Thị trường**: trạng thái các phiên (Á/Âu/Mỹ, chứng khoán Mỹ, crypto), dải "Biến động mạnh", danh mục dạng thẻ, sparkline, % thay đổi, kéo xuống để làm mới, tự cập nhật mỗi 60 giây, yêu thích bằng ★.
 - **Tìm kiếm**: tìm theo tên hoặc mã, có gợi ý nhanh.
 - **Phân tích**: biểu đồ nến (kéo, chụm để zoom, chạm để xem OHLC) vẽ sẵn vùng vào lệnh, SL, TP và mức thanh khoản. Kèm theo:
-  - đồng hồ điểm −1…+1 và khuyến nghị MUA, BÁN hoặc ĐỨNG NGOÀI;
+  - đồng hồ điểm −1…+1 và nhận định MUA, BÁN hoặc ĐỨNG NGOÀI;
   - kế hoạch MUA/BÁN với entry, SL, TP1–3 và R:R;
   - xác suất 3 kịch bản;
   - 7 tab: Nhận định, Điểm số, Đa khung, Mức giá, Thống kê, Rủi ro, Tin tức;
@@ -49,7 +50,7 @@ Mỗi sản phẩm luôn có Yahoo làm nguồn dự phòng, và app luôn lấy
 - **Cá nhân**: tỷ lệ thắng, R trung bình, tổng R, độ chính xác hướng 1 ngày, nhật ký, cài đặt (ngôn ngữ, giao diện tối/sáng, tin quốc tế tiếng Anh, thông báo), quyền riêng tư.
 - **Thông báo**: giá chạm vùng, đủ điều kiện vào lệnh, kế hoạch vô hiệu, kịch bản kích hoạt, nhắc tin quan trọng 30 phút trước giờ ra tin.
 - **Cảnh báo giá**: trong màn phân tích, bấm biểu tượng chuông báo thức (⏰+) để đặt mức giá; có gợi ý nhanh theo mức thanh khoản và ±1%, ±2%. Khoảng 15 phút kiểm tra 1 lần bằng nến M5, nên vẫn bắt được cú giật nhanh ở giữa. Bản miễn phí giữ được 3 cảnh báo; muốn nhiều hơn thì xem quảng cáo thưởng (24 giờ) hoặc mua Premium. Danh sách cảnh báo nằm ở màn Cá nhân.
-- **Widget màn hình chính**: giá và % thay đổi của 5 mã yêu thích đầu tiên. Bấm vào một dòng là mở phân tích mã đó. Tự cập nhật khoảng 15 phút một lần, và ngay khi bạn đổi danh sách yêu thích. Người dùng thêm widget bằng cách giữ tay lên màn hình chính → Tiện ích → TradeScope.
+- **Widget màn hình chính**: giá và % thay đổi của 5 mã yêu thích đầu tiên. Bấm vào một dòng là mở phân tích mã đó. Tự cập nhật khoảng 15 phút một lần, và ngay khi bạn đổi danh sách yêu thích. Người dùng thêm widget bằng cách giữ tay lên màn hình chính → Tiện ích → Aupip.
 - **Premium (bỏ quảng cáo)**: gói tháng và gói mua một lần, mua qua Google Play. Premium tắt toàn bộ banner, native, xen kẽ và mở app, đồng thời mở khóa vĩnh viễn quét toàn thị trường, theo dõi tín hiệu và cảnh báo giá không giới hạn. Có nút Khôi phục giao dịch mua.
 
 ## 4. Kiếm tiền bằng quảng cáo (AdMob)
@@ -62,12 +63,12 @@ App dùng đủ 6 dạng quảng cáo AdMob. Dạng nào cũng có giới hạn 
 | Banner thu gọn (collapsible) | Cuối màn Phân tích | Dạng mở rộng tối đa 1 lần/3 phút, các lần khác là banner thường. eCPM cao hơn banner thường |
 | Native (quảng cáo dạng thẻ, có nhãn "Quảng cáo") | Trong danh sách Thị trường (sau dòng 3, rồi mỗi 8 dòng), kết quả quét (mỗi 6), Tin tức (mỗi 5, có ảnh/video), Lịch kinh tế (giữa các ngày), Nhật ký, Tìm kiếm, giữa và cuối màn Phân tích | Mỗi vị trí giữ 1 quảng cáo tối đa 55 phút |
 | App open | Khi người dùng quay lại app sau ≥ 30 giây; khi mở app (từ lần thứ 2) | Cách nhau ≥ 20 phút; không hiện khi vừa quay lại từ trang tin tức hay sau khi bấm quảng cáo |
-| Interstitial | Khi mở phân tích, khi quét xong | 2 lần thì hiện 1; cách nhau ≥ 60 giây; không hiện trong 30 giây đầu phiên; tối đa 30 lần/ngày |
+| Interstitial | Khi đóng màn Phân tích (không chen vào lúc mở), khi quét xong | 2 lần thì hiện 1; cách nhau ≥ 60 giây; không hiện trong 30 giây đầu phiên; tối đa 30 lần/ngày |
 | Rewarded (người dùng tự chọn xem) | Mở khóa "Quét toàn thị trường" (2 giờ); theo dõi tín hiệu quá 2 sản phẩm (không giới hạn 24 giờ) | Theo yêu cầu |
 
 Giữa 2 quảng cáo toàn màn hình bất kỳ luôn cách nhau ít nhất 45 giây. Mọi con số trên nằm trong `AdConfig` (file `ads/AdManager.kt`). Khi đã có số liệu thật, bạn có thể chỉnh để tăng hay giảm mức dày quảng cáo.
 
-App có sẵn form đồng ý GDPR/UMP. Form này bắt buộc nếu bạn có người dùng ở EU/UK.
+App có sẵn form đồng ý GDPR/UMP. Form này bắt buộc nếu bạn có người dùng ở EU/UK. Nếu không lấy được thông tin đồng ý (mất mạng, chưa tạo thông báo trong AdMob), app không tải quảng cáo cho người ở EU/UK/Thụy Sĩ và tự thử lại khi họ quay lại app; người ở nơi khác vẫn thấy quảng cáo bình thường.
 
 **Trước khi phát hành:**
 1. Trong AdMob, tạo app và 6 ad unit: Banner, Banner (dùng cho banner thu gọn; có thể dùng chung ID banner), Interstitial, Rewarded, App open, Native advanced.
@@ -85,7 +86,7 @@ App có sẵn form đồng ý GDPR/UMP. Form này bắt buộc nếu bạn có n
 
 **Cách A – Android Studio (khuyên dùng):**
 1. Cài Android Studio (bản Ladybug 2024.2 trở lên).
-2. Chọn **File → Open** rồi mở thư mục `TradeScope`. Chờ Gradle sync xong (lần đầu tải khoảng 1 GB thư viện).
+2. Chọn **File → Open** rồi mở thư mục dự án. Chờ Gradle sync xong (lần đầu tải khoảng 1 GB thư viện).
 3. Cắm điện thoại (bật USB debugging) hoặc tạo máy ảo, rồi bấm ▶ Run.
 
 **Cách B – GitHub Actions (không cần cài gì):**
@@ -97,7 +98,7 @@ App có sẵn form đồng ý GDPR/UMP. Form này bắt buộc nếu bạn có n
 1. Tạo khóa ký 1 lần trên máy có Java: `keytool -genkey -v -keystore upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload`.
 2. Đổi file sang base64: trên Windows chạy `certutil -encode upload.jks upload.b64` (xóa 2 dòng BEGIN/END trong file), trên Mac/Linux chạy `base64 -w0 upload.jks > upload.b64`.
 3. Trên GitHub: **Settings → Secrets and variables → Actions → New repository secret**, tạo 4 secret: `KEYSTORE_BASE64` (nội dung file .b64), `KEYSTORE_PASSWORD`, `KEY_ALIAS` (= `upload`), `KEY_PASSWORD`.
-4. Mỗi lần push, workflow sẽ tạo thêm artifact **TradeScope-release-aab**. Đó là file để tải lên Google Play.
+4. Mỗi lần push, workflow sẽ tạo thêm artifact **Aupip-release-aab**. Đó là file để tải lên Google Play.
 5. **Lưu `upload.jks` và mật khẩu ở nơi an toàn** (ví dụ Google Drive riêng). Mất khóa thì phải nhờ Google đặt lại khóa tải lên, rất mất thời gian.
 6. Mỗi lần phát hành bản mới, tăng `versionCode` (và `versionName`) trong `app/build.gradle.kts`.
 
@@ -111,7 +112,7 @@ App có sẵn form đồng ý GDPR/UMP. Form này bắt buộc nếu bạn có n
 App hỗ trợ: English, Español, Português, Français, Deutsch, Italiano, Polski, Русский, Türkçe, العربية, हिन्दी, Bahasa Indonesia, Tiếng Việt, ไทย, 日本語, 한국어, 简体中文, 繁體中文. Tiếng Anh là bản gốc và là bản dự phòng khi thiếu một câu.
 
 - **Tự nhận ngôn ngữ**: lần đầu mở, app theo ngôn ngữ của máy; người dùng không biết tiếng Anh vẫn thấy app bằng tiếng của mình. Nếu ngôn ngữ máy chưa có bản dịch thì dùng tiếng Anh.
-- **Đổi trong app**: Cá nhân → Cài đặt → Ngôn ngữ. Trên Android 13 trở lên, người dùng cũng đổi được trong Cài đặt hệ thống → Ứng dụng → TradeScope → Ngôn ngữ (khai báo trong `res/xml/locales_config.xml`).
+- **Đổi trong app**: Cá nhân → Cài đặt → Ngôn ngữ. Trên Android 13 trở lên, người dùng cũng đổi được trong Cài đặt hệ thống → Ứng dụng → Aupip → Ngôn ngữ (khai báo trong `res/xml/locales_config.xml`).
 - **Tiếng Ả Rập** tự động hiển thị từ phải sang trái (RTL).
 - **Mọi chữ đều được dịch**: giao diện, toàn bộ phần phân tích (tóm tắt, lý do, rủi ro, kịch bản), tên sản phẩm, thông báo nền, kênh thông báo. Ngày giờ và số định dạng theo ngôn ngữ. Giờ rủi ro (rollover, chiều thứ Sáu) tính theo giờ New York, nên đúng với người dùng ở mọi múi giờ.
 - **Tin tức theo vùng**: Google News lấy tin theo ngôn ngữ và quốc gia (ví dụ tiếng Nhật lấy tin Nhật, tiếng Bồ Đào Nha lấy tin Brazil).
@@ -184,8 +185,8 @@ Các sự kiện app gửi lên: `analysis_open` (mã, loại), `scan_run`, `rew
 Thư mục `store_listing/` có sẵn tên app (≤ 30 ký tự), mô tả ngắn (≤ 80) và mô tả đầy đủ cho 18 ngôn ngữ. Trong Play Console → **Grow → Store presence → Main store listing → Manage translations → Add your own translations**, chọn từng ngôn ngữ và dán nội dung tương ứng.
 
 Ảnh cần chuẩn bị (Play bắt buộc):
-- Icon 512×512 PNG.
-- Ảnh bìa (feature graphic) 1024×500.
+- Icon 512×512 PNG: có sẵn ở `store_listing/graphics/icon-512.png`.
+- Ảnh bìa (feature graphic) 1024×500: có sẵn ở `store_listing/graphics/feature-1024x500.png`.
 - Ít nhất 2 ảnh chụp màn hình điện thoại (nên có 4–8). Nên chụp: màn Phân tích có biểu đồ và vùng vào lệnh, Kế hoạch giao dịch, Quét tín hiệu, Lịch kinh tế, Widget. Chụp trên máy hoặc máy ảo Android Studio, đổi ngôn ngữ trong app để có ảnh từng thứ tiếng cho các thị trường lớn (Anh, Tây Ban Nha, Bồ Đào Nha, Nhật, Đức).
 
 ## 13. Giới hạn cần biết
