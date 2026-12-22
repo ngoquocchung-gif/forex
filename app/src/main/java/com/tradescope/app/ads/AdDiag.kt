@@ -46,7 +46,9 @@ object AdDiag {
 
     fun report(): String = buildString {
         appendLine("App: ${BuildConfig.APPLICATION_ID} ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}, ${BuildConfig.BUILD_TYPE})")
-        appendLine("SDK quảng cáo: ${MobileAds.getVersion()}, " + if (AdManager.ready.value) "đã khởi tạo" else "CHƯA khởi tạo")
+        appendLine(AdSwitch.report())
+        // MobileAds must not be called, not even for its version, before ads are switched on
+        appendLine("SDK quảng cáo: " + if (AdManager.ready.value) "đã khởi tạo, ${MobileAds.getVersion()}" else "KHÔNG chạy")
         appendLine("Premium: " + if (Premium.active) "ĐANG BẬT → app tắt hết quảng cáo" else "tắt")
         appendLine("Đồng ý quảng cáo (UMP): " + (if (AdManager.canRequestAds) "được phép" else "chưa được phép") + (consent?.let { " – $it" } ?: ""))
         appendLine("Mã banner: ${BuildConfig.ADMOB_BANNER_ID}")

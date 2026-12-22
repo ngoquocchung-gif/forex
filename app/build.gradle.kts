@@ -8,9 +8,12 @@ plugins {
 
 fun prop(name: String): String = (project.findProperty(name) as String?) ?: ""
 
-// Firebase (Analytics + Crashlytics) is switched on only when app/google-services.json exists (see README)
+// Firebase (Analytics + Crashlytics + Remote Config) is switched on only when app/google-services.json exists (see README)
 val hasFirebase = file("google-services.json").exists()
 if (hasFirebase) {
+    // Bản Debug có mã gói riêng, nên file này phải chứa cả hai app; thiếu thì bước processDebugGoogleServices sẽ báo lỗi
+    if ("\"com.tradescope.app.debug\"" !in file("google-services.json").readText())
+        logger.error("google-services.json thiếu app com.tradescope.app.debug: thêm app này trong Firebase rồi tải lại file (xem README mục 9)")
     apply(plugin = "com.google.gms.google-services")
     apply(plugin = "com.google.firebase.crashlytics")
 }
@@ -118,6 +121,7 @@ dependencies {
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.analytics)
     implementation(libs.firebase.crashlytics)
+    implementation(libs.firebase.config)
 
     // AdMob mediation adapters – turned on with MEDIATION_ADAPTERS in gradle.properties
     // (only after the matching ad network is set up in AdMob → Mediation; see README)

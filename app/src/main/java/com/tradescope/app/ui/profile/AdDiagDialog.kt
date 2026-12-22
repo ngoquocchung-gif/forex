@@ -18,6 +18,7 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
 import com.tradescope.app.ads.AdDiag
+import com.tradescope.app.ads.AdSwitch
 import com.tradescope.app.billing.Premium
 
 /** Hidden developer dialog with the last result of every ad format and of the Premium purchase. Vietnamese only: it is not meant for app users. */
@@ -37,7 +38,7 @@ fun AdDiagDialog(onDismiss: () -> Unit) {
         },
         confirmButton = {
             Row {
-                TextButton(onClick = { text = report() }) { Text("Làm mới") }
+                TextButton(onClick = { AdSwitch.refresh { text = report() } }) { Text("Làm mới") }
                 TextButton(onClick = { clipboard.setText(AnnotatedString(text)) }) { Text("Sao chép") }
             }
         },

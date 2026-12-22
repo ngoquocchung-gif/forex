@@ -8,7 +8,7 @@ import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 
 /**
- * Firebase Analytics + Crashlytics, used only when the project has app/google-services.json.
+ * Firebase Analytics + Crashlytics (Remote Config: see ads/AdSwitch.kt), used only when the project has app/google-services.json.
  * Without that file Firebase is never initialised and every call here is a no-op,
  * so the app builds and runs the same way.
  */

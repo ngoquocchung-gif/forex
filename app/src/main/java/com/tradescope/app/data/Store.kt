@@ -224,13 +224,16 @@ class Store(ctx: Context) {
         get() = prefs.getLong("unlockUntil", 0)
         set(v) { prefs.edit().putLong("unlockUntil", v).apply() }
 
-    val unlocked: Boolean get() = com.tradescope.app.billing.Premium.active || System.currentTimeMillis() < unlockUntil
+    // Ads switched off = nobody can watch an ad to unlock, so the limits are lifted too
+    private val adsOff: Boolean get() = !com.tradescope.app.ads.AdSwitch.enabled
+
+    val unlocked: Boolean get() = adsOff || com.tradescope.app.billing.Premium.active || System.currentTimeMillis() < unlockUntil
 
     /** Rewarded unlock: unlimited signal tracking. */
     var trackUnlockUntil: Long
         get() = prefs.getLong("trackUnlockUntil", 0)
         set(v) { prefs.edit().putLong("trackUnlockUntil", v).apply() }
-    val trackUnlocked: Boolean get() = com.tradescope.app.billing.Premium.active || System.currentTimeMillis() < trackUnlockUntil
+    val trackUnlocked: Boolean get() = adsOff || com.tradescope.app.billing.Premium.active || System.currentTimeMillis() < trackUnlockUntil
 
     var analysisCount: Int
         get() = prefs.getInt("analysisCount", 0)

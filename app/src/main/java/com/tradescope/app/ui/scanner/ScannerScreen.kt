@@ -56,6 +56,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.tradescope.app.TradeScopeApp
 import com.tradescope.app.ads.AdManager
+import com.tradescope.app.ads.AdSwitch
 import com.tradescope.app.data.AnalysisService
 import com.tradescope.app.data.AssetCatalog
 import com.tradescope.app.engine.Analysis
@@ -145,7 +146,8 @@ fun ScannerScreen(nav: NavHostController, vm: ScannerViewModel = viewModel()) {
     val st by vm.state.collectAsStateWithLifecycle()
     val ctx = LocalContext.current
     var scope by rememberSaveable { mutableIntStateOf(0) }
-    var unlocked by remember { mutableStateOf(vm.store.unlocked) }
+    val adsOn by AdSwitch.enabledFlow.collectAsStateWithLifecycle()
+    var unlocked by remember(adsOn) { mutableStateOf(vm.store.unlocked) }
     var adMsg by remember { mutableStateOf<String?>(null) }
     val rewardedReady by AdManager.rewardedReady.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { vm.loadSignals() }

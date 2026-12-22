@@ -105,12 +105,17 @@ internal class AdRetry(private val main: Handler, private val load: () -> Unit) 
  *  - Interstitial at natural breaks (closing an analysis, after a scan), frequency-capped.
  *  - Rewarded: unlock whole-market scan (2 h) and unlimited signal tracking (24 h).
  *  - GDPR / UMP consent before any ad request.
+ * Nothing here runs while [AdSwitch] (Remote Config "ads_enabled") is off.
  */
 object AdManager {
     private const val TAG = "AdManager"
     private val main = Handler(Looper.getMainLooper())
+    private const val TEST_PUBLISHER = "ca-app-pub-3940256099942544/"
     private val initialized = AtomicBoolean(false)
+    /** MobileAds has finished starting. It cannot be stopped again in the same process, so [_ready] also follows the switch. */
+    private var sdkReady = false
     private val _ready = MutableStateFlow(false)
+    /** Ads may be requested and shown: the SDK is running and the switch is on. */
     val ready: StateFlow<Boolean> = _ready
 
     private lateinit var app: Application
@@ -140,9 +145,9 @@ object AdManager {
         app = application
         application.registerActivityLifecycleCallbacks(object : Application.ActivityLifecycleCallbacks {
             override fun onActivityStarted(a: Activity) {
-                if (coldStartAt == 0L) onColdStart()
                 started++
                 if (!isAdActivity(a)) current = WeakReference(a)
+                if (coldStartAt == 0L) onColdStart()          // after [current] is set: ads may be switched on right away
                 if (started == 1) onForeground()
             }
             override fun onActivityResumed(a: Activity) { if (!isAdActivity(a)) current = WeakReference(a) }
@@ -167,6 +172,24 @@ object AdManager {
         val prefs = app.getSharedPreferences("ads", Context.MODE_PRIVATE)
         launches = prefs.getInt("launches", 0) + 1
         prefs.edit().putInt("launches", launches).apply()
+        AdSwitch.start(app) { on -> onSwitch(on) }
+    }
+
+    /** ads_enabled changed (main thread). */
+    private fun onSwitch(on: Boolean) {
+        if (!on) {
+            _ready.value = false                          // hides banners and native cards, stops every request
+            appOpenRetry.reset(); interstitialRetry.reset(); rewardedRetry.reset()
+            appOpen = null; interstitial = null; rewarded = null
+            _rewardedReady.value = false
+            main.post { if (!AdSwitch.enabled) NativePool.clear() }
+        } else if (sdkReady) {
+            _ready.value = true
+            loadMissing()
+        } else {
+            val act = activity()?.takeIf { inForeground }   // in the background: wait, a consent form needs a visible screen
+            if (act != null) gatherConsentAndInit(act) else consentRetry = true
+        }
     }
 
     private fun isAdActivity(a: Activity) = !a.javaClass.name.startsWith("com.tradescope")
@@ -183,6 +206,7 @@ object AdManager {
         if (backgroundAt == 0L) return                   // cold start is handled when the ad loads
         val away = now - backgroundAt
         backgroundAt = 0L
+        AdSwitch.refresh()
         if (consentRetry) activity()?.let { gatherConsentAndInit(it) }
         loadMissing()
         if (away > 30 * 60_000L) sessionStart = now
@@ -191,13 +215,15 @@ object AdManager {
     }
 
     // ================================================================ consent + init
-    /** Call in Activity.onCreate. */
+    /** Call in Activity.onCreate. Does nothing while ads are switched off; [onSwitch] calls it again when they are turned on. */
     fun gatherConsentAndInit(activity: Activity) {
+        if (!AdSwitch.enabled) return
         consentRetry = false
         val info = UserMessagingPlatform.getConsentInformation(activity)
         consentInfo = info
         val params = ConsentRequestParameters.Builder().build()
         info.requestConsentInfoUpdate(activity, params, {
+            if (!AdSwitch.enabled) return@requestConsentInfoUpdate
             UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity) { err ->
                 AdDiag.consent = err?.message
                 if (err != null) Log.w(TAG, "Consent: ${err.message}")
@@ -226,16 +252,31 @@ object AdManager {
     }
 
     private fun initAds(ctx: Context) {
+        if (!AdSwitch.enabled || !debugUsesTestIds()) return
         if (!initialized.compareAndSet(false, true)) return
         val appCtx = ctx.applicationContext
         Thread {
+            // Switched off in the last moment: leave the SDK alone, turning ads on again starts it
+            if (!AdSwitch.enabled) { initialized.set(false); return@Thread }
             MobileAds.initialize(appCtx) {
                 main.post {
-                    _ready.value = true
+                    sdkReady = true
+                    _ready.value = AdSwitch.enabled
                     loadMissing()
                 }
             }
         }.start()
+    }
+
+    /** Safety net for app/build.gradle.kts: a debug build with a real ad unit id must not start ads at all. */
+    private fun debugUsesTestIds(): Boolean {
+        if (!BuildConfig.DEBUG) return true
+        val ok = listOf(
+            BuildConfig.ADMOB_BANNER_ID, BuildConfig.ADMOB_COLLAPSIBLE_ID, BuildConfig.ADMOB_NATIVE_ID,
+            BuildConfig.ADMOB_INTERSTITIAL_ID, BuildConfig.ADMOB_APP_OPEN_ID, BuildConfig.ADMOB_REWARDED_ID,
+        ).all { it.startsWith(TEST_PUBLISHER) }
+        if (!ok) Log.e(TAG, "Debug build has a real ad unit id, ads are blocked")
+        return ok
     }
 
     /** Requests every format that has no usable ad (after start-up and each time the user comes back). */
@@ -265,6 +306,7 @@ object AdManager {
         loadingAppOpen = true
         AppOpenAd.load(app, BuildConfig.ADMOB_APP_OPEN_ID, request(), object : AppOpenAd.AppOpenAdLoadCallback() {
             override fun onAdLoaded(ad: AppOpenAd) {
+                if (!AdSwitch.enabled) { loadingAppOpen = false; return }
                 appOpen = ad; appOpenLoadedAt = System.currentTimeMillis(); loadingAppOpen = false
                 appOpenRetry.reset(); AdDiag.loaded(AdDiag.APP_OPEN)
                 // Cold start: show only if it arrived quickly and this is not the very first launch.
@@ -281,7 +323,7 @@ object AdManager {
     }
 
     private fun showAppOpenIfAllowed() {
-        if (Premium.active) return
+        if (!AdSwitch.enabled || Premium.active) return
         val now = System.currentTimeMillis()
         val ad = appOpen
         if (ad == null || now - appOpenLoadedAt > AdConfig.APP_OPEN_MAX_AGE_MS) { appOpen = null; loadAppOpen(); return }
@@ -312,6 +354,7 @@ object AdManager {
         loadingInterstitial = true
         InterstitialAd.load(app, BuildConfig.ADMOB_INTERSTITIAL_ID, request(), object : InterstitialAdLoadCallback() {
             override fun onAdLoaded(ad: InterstitialAd) {
+                if (!AdSwitch.enabled) { loadingInterstitial = false; return }
                 interstitial = ad; interstitialLoadedAt = System.currentTimeMillis(); loadingInterstitial = false
                 interstitialRetry.reset(); AdDiag.loaded(AdDiag.INTERSTITIAL)
             }
@@ -327,7 +370,7 @@ object AdManager {
      * right away if no ad is shown, or after the ad is closed.
      */
     fun maybeShowInterstitial(activity: Activity?, onDone: () -> Unit) {
-        if (Premium.active) { onDone(); return }
+        if (!AdSwitch.enabled || Premium.active) { onDone(); return }
         breaks++
         val now = System.currentTimeMillis()
         if (LocalDate.now() != shownDay) { shownDay = LocalDate.now(); shownToday = 0 }
@@ -365,6 +408,7 @@ object AdManager {
         loadingRewarded = true
         RewardedAd.load(app, BuildConfig.ADMOB_REWARDED_ID, request(), object : RewardedAdLoadCallback() {
             override fun onAdLoaded(ad: RewardedAd) {
+                if (!AdSwitch.enabled) { loadingRewarded = false; return }
                 rewarded = ad; rewardedLoadedAt = System.currentTimeMillis(); loadingRewarded = false; _rewardedReady.value = true
                 rewardedRetry.reset(); AdDiag.loaded(AdDiag.REWARDED)
             }
@@ -377,7 +421,7 @@ object AdManager {
 
     /** Shows a rewarded ad. [onReward] runs only when the user earns the reward. */
     fun showRewarded(activity: Activity, onReward: () -> Unit, onUnavailable: () -> Unit) {
-        val ad = rewarded?.takeIf { !expired(rewardedLoadedAt) }
+        val ad = rewarded?.takeIf { AdSwitch.enabled && !expired(rewardedLoadedAt) }
         if (ad == null) { loadRewarded(); onUnavailable(); return }
         ad.fullScreenContentCallback = object : FullScreenContentCallback() {
             override fun onAdDismissedFullScreenContent() {
@@ -426,6 +470,14 @@ object NativePool {
     private var retryCtx: Context? = null
     private val retry = AdRetry(Handler(Looper.getMainLooper())) { retryCtx?.let { fill(it) } }
 
+    /** Drops every native ad (ads were switched off). */
+    fun clear() {
+        retry.reset()
+        (queue + slots.values).forEach { it.ad.destroy() }
+        queue.clear(); slots.clear()
+        _version.value++
+    }
+
     /** Like [fill], but also restarts the retry schedule (app start, user came back). */
     fun refill(ctx: Context) { retry.reset(); pausedUntil = 0L; fill(ctx) }
 
@@ -443,6 +495,7 @@ object NativePool {
         lateinit var loader: AdLoader
         loader = AdLoader.Builder(ctx.applicationContext, BuildConfig.ADMOB_NATIVE_ID)
             .forNativeAd { ad ->
+                if (!AdSwitch.enabled) { ad.destroy(); if (!loader.isLoading) loading = false; return@forNativeAd }
                 queue.addLast(Entry(ad, System.currentTimeMillis()))
                 _version.value++
                 retry.reset(); AdDiag.loaded(AdDiag.NATIVE)

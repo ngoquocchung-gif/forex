@@ -142,6 +142,7 @@ app/src/main/java/com/tradescope/app/
 │   ├── Indicators.kt  Structure.kt  Analyzer.kt  Tracker.kt  Results.kt  Models.kt  Format.kt  I18n.kt
 ├── data/            # Yahoo, Forex Factory, Google News, danh mục tài sản, lưu trữ
 ├── ads/AdManager.kt # AdMob + UMP
+├── ads/AdSwitch.kt  # Công tắc ads_enabled (Firebase Remote Config)
 ├── work/            # Thông báo nền (WorkManager)
 ├── widget/          # Widget màn hình chính (giá mã yêu thích)
 ├── billing/         # Gói bỏ quảng cáo (Google Play Billing 8)
@@ -156,11 +157,21 @@ app/src/main/assets/i18n/   # 18 file bản dịch JSON
 
 ## 9. Firebase: thống kê sử dụng và báo lỗi (Analytics + Crashlytics)
 
-Code đã có sẵn. Firebase chỉ bật khi có file `app/google-services.json`; không có file này app vẫn build và chạy bình thường.
+Code đã có sẵn. Firebase chỉ bật khi có file `app/google-services.json`; không có file này app vẫn build và chạy, nhưng **không có quảng cáo** (xem công tắc bên dưới).
 1. Vào console.firebase.google.com → **Add project** (có thể liên kết với Google Analytics).
-2. **Add app → Android**, package name `com.tradescope.app`, rồi tải file `google-services.json`.
+2. **Add app → Android** hai lần, với package name `com.tradescope.app` (bản đưa lên Play) và `com.tradescope.app.debug` (APK cài thử). Thêm đủ cả hai rồi mới tải file `google-services.json`; thiếu app `.debug` thì build Debug báo lỗi "No matching client found".
 3. Đặt file vào thư mục `app/` (cạnh `build.gradle.kts`) và push lên GitHub.
 4. Trong Firebase, bật **Crashlytics**. Sau lần mở app đầu tiên, lỗi sẽ hiện trong mục Crashlytics, còn sự kiện sử dụng trong mục Analytics.
+
+### Công tắc quảng cáo `ads_enabled` (Remote Config)
+
+Toàn bộ quảng cáo chỉ chạy khi tham số `ads_enabled` = `true`. Mặc định trong app là `false`: chưa có Firebase, chưa tạo tham số, hoặc lần đầu mở app mà không có mạng thì không có quảng cáo, không gọi `MobileAds`, không hiện form đồng ý quảng cáo.
+1. Firebase → **Remote Config → Create configuration** → tham số `ads_enabled`, kiểu **Boolean**, giá trị `false` → **Publish changes**.
+2. Muốn bật: đổi thành `true` → **Publish changes**. Có thể đặt điều kiện theo app, phiên bản hay quốc gia.
+3. Muốn app đang mở nhận thay đổi ngay: bật **Firebase Remote Config Realtime API** trong Google Cloud Console. Nếu không, app hỏi lại khi mở hoặc quay lại app, tối đa 1 lần mỗi giờ (bản Debug: lần nào cũng hỏi).
+4. Kiểm tra trên máy: Cá nhân → chạm 7 lần vào dòng phiên bản → dòng "Công tắc ads_enabled".
+
+App nhớ giá trị nhận được lần cuối và dùng nó khi mất mạng. Khi công tắc tắt, các giới hạn vốn mở bằng quảng cáo thưởng (quét toàn thị trường, theo dõi, cảnh báo giá) được mở cho mọi người, vì không có quảng cáo để xem. Code: `ads/AdSwitch.kt`.
 
 Các sự kiện app gửi lên: `analysis_open` (mã, loại), `scan_run`, `rewarded_unlock` (scan, tracking, alerts), `price_alert_add`, `price_alert_hit`, `premium_checkout`, `premium_purchase`. Dựa vào đó bạn biết tính năng nào được dùng nhiều để đặt quảng cáo và ưu tiên phát triển. Chính sách quyền riêng tư đã có mục Firebase. Trong Play Console, mục **Data safety** cần khai báo: App activity, App info and performance (crash logs), Device or other IDs (vì có quảng cáo).
 
