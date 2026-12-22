@@ -128,7 +128,7 @@ App hỗ trợ: English, Español, Português, Français, Deutsch, Italiano, Pol
 
 ## 7. Hồ sơ Google Play cần chuẩn bị
 
-- **Chính sách quyền riêng tư**: sửa mẫu `docs/privacy-policy.html` (tiếng Anh, dùng cho Play Store toàn cầu; bản tiếng Việt ở `docs/privacy-policy-vi.html`), đăng lên website (hoặc GitHub Pages), rồi điền link vào `PRIVACY_POLICY_URL` trong `gradle.properties` và vào Play Console.
+- **Chính sách quyền riêng tư**: https://ngoquocchung-gif.github.io/aupip/privacy/ (điều khoản: https://ngoquocchung-gif.github.io/aupip/terms/). Nội dung nằm ở repo `ngoquocchung-gif.github.io`, thư mục `apps/aupip`. Link trong app là `PRIVACY_POLICY_URL` ở `gradle.properties`, phải trùng với link trong Play Console.
 - **Data safety**: khai báo "Có thu thập": Device or other IDs (Advertising ID, do AdMob). Mục đích: Advertising, Analytics. App **không** có tài khoản và không thu thập thông tin cá nhân. Dữ liệu nhật ký chỉ lưu trên máy.
 - **Ads**: chọn "Có chứa quảng cáo".
 - **Danh mục**: Finance. Theo chính sách Google Play về dịch vụ tài chính, app chỉ cung cấp thông tin tham khảo; app không phải sàn giao dịch và không giữ tiền của người dùng. Phần miễn trừ trách nhiệm đã có trong app (cuối màn Phân tích và mục Giới thiệu).
