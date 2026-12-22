@@ -16,7 +16,7 @@ jobs:
       - name: Find project folder
         id: proj
         run: |
-          # Supports both layouts: project at the repo root, or inside a subfolder (e.g. TradeScope/)
+          # Supports both layouts: project at the repo root, or inside a subfolder (e.g. forex-main/)
           f=$(find . -maxdepth 3 -name settings.gradle.kts -not -path "./.git/*" | head -1)
           if [ -z "$f" ]; then
             echo "::error::settings.gradle.kts not found. Upload ALL files from the zip (including the app/ and gradle/ folders)."
@@ -57,7 +57,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: TradeScope-debug-apk
+          name: Aupip-debug-apk
           path: ${{ steps.proj.outputs.dir }}/app/build/outputs/apk/debug/*.apk
 
       - name: Build signed release AAB for Google Play (only if signing secrets are set)
@@ -78,7 +78,7 @@ jobs:
         if: ${{ env.KEYSTORE_BASE64 != '' }}
         uses: actions/upload-artifact@v4
         with:
-          name: TradeScope-release-aab
+          name: Aupip-release-aab
           path: ${{ steps.proj.outputs.dir }}/app/build/outputs/bundle/release/*.aab
 
       - name: Upload build reports (on failure)
