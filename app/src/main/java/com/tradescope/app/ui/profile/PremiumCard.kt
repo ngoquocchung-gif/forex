@@ -17,8 +17,10 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -33,6 +35,7 @@ import com.tradescope.app.ui.components.TsCard
 import com.tradescope.app.ui.findActivity
 import com.tradescope.app.ui.openUrl
 import com.tradescope.app.ui.theme.Ts
+import kotlinx.coroutines.delay
 
 /** "Remove ads" offer, or the active-premium state with restore / manage. */
 @Composable
@@ -41,7 +44,19 @@ fun PremiumCard() {
     val active by Premium.activeFlow.collectAsState()
     val offers by Premium.offers.collectAsState()
     val available by Premium.available.collectAsState()
+    val loading by Premium.loading.collectAsState()
+    val failures by Premium.failures.collectAsState()
     var msg by remember { mutableStateOf<String?>(null) }
+
+    // Prices still missing: keep asking Play while this card is visible (a few times, slower each time)
+    LaunchedEffect(offers.isEmpty(), active) {
+        if (active || offers.isNotEmpty()) return@LaunchedEffect
+        for (wait in listOf(0L, 3_000L, 10_000L, 30_000L)) { delay(wait); Premium.refresh() }
+    }
+    var seenFailures by remember { mutableIntStateOf(failures) }
+    LaunchedEffect(failures) {
+        if (failures != seenFailures) { seenFailures = failures; msg = t("pm_unavailable") }
+    }
 
     TsCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -61,7 +76,14 @@ fun PremiumCard() {
                     if (o.isSub) Button(onClick = { ctx.findActivity()?.let { if (!Premium.buy(it, o)) msg = t("pm_unavailable") } }, modifier = Modifier.fillMaxWidth()) { Text(label) }
                     else OutlinedButton(onClick = { ctx.findActivity()?.let { if (!Premium.buy(it, o)) msg = t("pm_unavailable") } }, modifier = Modifier.fillMaxWidth()) { Text(label) }
                 }
-                if (offers.isEmpty() && available == false) Text(t("pm_unavailable"), style = MaterialTheme.typography.bodySmall, color = Ts.c.muted)
+                // Never leave the card without a button: say what is going on and offer a retry
+                if (offers.isEmpty()) {
+                    if (loading || available == null) Text(t("loading"), style = MaterialTheme.typography.bodySmall, color = Ts.c.muted)
+                    else {
+                        Text(t("pm_unavailable"), style = MaterialTheme.typography.bodySmall, color = Ts.c.muted)
+                        OutlinedButton(onClick = { Premium.refresh() }, modifier = Modifier.fillMaxWidth()) { Text(t("retry")) }
+                    }
+                }
             }
         }
         Row {

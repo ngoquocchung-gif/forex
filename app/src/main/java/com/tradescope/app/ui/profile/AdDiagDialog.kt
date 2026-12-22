@@ -15,17 +15,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
 import com.tradescope.app.ads.AdDiag
+import com.tradescope.app.billing.Premium
 
-/** Hidden developer dialog with the last result of every ad format. Vietnamese only: it is not meant for app users. */
+/** Hidden developer dialog with the last result of every ad format and of the Premium purchase. Vietnamese only: it is not meant for app users. */
 @Composable
 fun AdDiagDialog(onDismiss: () -> Unit) {
+    val ctx = LocalContext.current
+    fun report() = AdDiag.report() + "\n\n" + Premium.report(ctx)
     val clipboard = LocalClipboardManager.current
-    var text by remember { mutableStateOf(AdDiag.report()) }
+    var text by remember { mutableStateOf(report()) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Chẩn đoán quảng cáo") },
+        title = { Text("Chẩn đoán quảng cáo và mua Premium") },
         text = {
             SelectionContainer {
                 Text(text, style = MaterialTheme.typography.bodySmall, modifier = Modifier.verticalScroll(rememberScrollState()))
@@ -33,7 +37,7 @@ fun AdDiagDialog(onDismiss: () -> Unit) {
         },
         confirmButton = {
             Row {
-                TextButton(onClick = { text = AdDiag.report() }) { Text("Làm mới") }
+                TextButton(onClick = { text = report() }) { Text("Làm mới") }
                 TextButton(onClick = { clipboard.setText(AnnotatedString(text)) }) { Text("Sao chép") }
             }
         },

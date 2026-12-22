@@ -19,6 +19,10 @@ import com.tradescope.app.Telemetry
 import com.tradescope.app.TradeScopeApp
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import java.util.Collections
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * "Remove ads" through Google Play Billing (library 8):
@@ -42,8 +46,22 @@ object Premium : PurchasesUpdatedListener {
     private val _available = MutableStateFlow<Boolean?>(null)
     val available: StateFlow<Boolean?> = _available
 
+    /** true while the price list is being fetched from Play. */
+    private val _loading = MutableStateFlow(false)
+    val loading: StateFlow<Boolean> = _loading
+
+    /** Counts checkouts that Play ended with an error (not a user cancel), so the card can say so. */
+    private val _failures = MutableStateFlow(0)
+    val failures: StateFlow<Int> = _failures
+
+    // Last answers from Play, shown in the hidden diagnostics dialog
+    @Volatile private var setupNote = "chưa kết nối"
+    @Volatile private var purchaseNote = "chưa mua lần nào"
+    private val productNotes = ConcurrentHashMap<String, String>()
+
     private lateinit var app: TradeScopeApp
     private var client: BillingClient? = null
+    private val connecting = AtomicBoolean(false)
 
     fun init(application: TradeScopeApp) {
         app = application
@@ -59,14 +77,27 @@ object Premium : PurchasesUpdatedListener {
     private fun connect() {
         val c = client ?: return
         if (c.isReady) { onReady(); return }
+        if (!connecting.compareAndSet(false, true)) return   // a second startConnection would report a false error
         c.startConnection(object : BillingClientStateListener {
             override fun onBillingSetupFinished(r: BillingResult) {
+                connecting.set(false)
+                setupNote = note(r)
                 _available.value = r.responseCode == BillingClient.BillingResponseCode.OK
                 if (r.responseCode == BillingClient.BillingResponseCode.OK) onReady()
                 else Log.w(TAG, "Billing setup: ${r.debugMessage}")
             }
-            override fun onBillingServiceDisconnected() {}
+            override fun onBillingServiceDisconnected() { connecting.set(false) }
         })
+    }
+
+    /**
+     * Fetches the price list again if it is still empty. Called whenever the "Remove ads" card is on screen:
+     * the first try at app start can fail (no network, Play not ready, products just created in Play Console).
+     */
+    fun refresh() {
+        val c = client ?: return
+        if (_offers.value.isNotEmpty() || _loading.value) return
+        if (c.isReady) queryProducts() else connect()
     }
 
     private fun onReady() {
@@ -88,27 +119,43 @@ object Premium : PurchasesUpdatedListener {
                     .setProductType(BillingClient.ProductType.INAPP).build(),
             )
         }
-        val found = mutableListOf<Offer>()
-        var pending = (if (products.isNotEmpty()) 1 else 0) + (if (inapp.isNotEmpty()) 1 else 0)
-        fun done() { if (--pending <= 0) _offers.value = found.sortedBy { if (it.isSub) 0 else 1 } }
-        for (list in listOf(products, inapp)) {
-            if (list.isEmpty()) continue
+        val lists = listOf(products, inapp).filter { it.isNotEmpty() }
+        if (lists.isEmpty() || !_loading.compareAndSet(false, true)) return
+        // Play answers on a background thread, possibly both queries at once
+        val found = Collections.synchronizedList(mutableListOf<Offer>())
+        val pending = AtomicInteger(lists.size)
+        for (list in lists) {
             c.queryProductDetailsAsync(QueryProductDetailsParams.newBuilder().setProductList(list).build()) { r, result ->
                 if (r.responseCode == BillingClient.BillingResponseCode.OK) {
-                    for (pd in result.productDetailsList) {
-                        if (pd.productType == BillingClient.ProductType.SUBS) {
-                            val offer = pd.subscriptionOfferDetails?.firstOrNull() ?: continue
-                            val phase = offer.pricingPhases.pricingPhaseList.lastOrNull() ?: continue
-                            found += Offer(pd, phase.formattedPrice, offer.offerToken, true)
-                        } else {
-                            val one = pd.oneTimePurchaseOfferDetails ?: continue
-                            found += Offer(pd, one.formattedPrice, null, false)
-                        }
+                    result.productDetailsList.forEach { pd ->
+                        val offer = toOffer(pd)
+                        productNotes[pd.productId] = if (offer != null) "OK, giá ${offer.price}" else "có trên Play nhưng không có giá"
+                        if (offer != null) found += offer
                     }
-                } else Log.w(TAG, "Products: ${r.debugMessage}")
-                done()
+                    result.unfetchedProductList.forEach { u ->
+                        Log.w(TAG, "Product ${u.productId} not fetched: status=${u.statusCode}")
+                        productNotes[u.productId] = "KHÔNG LẤY ĐƯỢC, mã ${u.statusCode}: " + unfetchedHint(u.statusCode)
+                    }
+                } else {
+                    Log.w(TAG, "Products: ${r.responseCode} ${r.debugMessage}")
+                    productNotes["truy vấn"] = note(r)
+                }
+                if (pending.decrementAndGet() == 0) {
+                    if (found.isNotEmpty()) _offers.value = found.sortedBy { if (it.isSub) 0 else 1 }
+                    _loading.value = false
+                }
             }
         }
+    }
+
+    private fun toOffer(pd: ProductDetails): Offer? {
+        if (pd.productType == BillingClient.ProductType.SUBS) {
+            val offer = pd.subscriptionOfferDetails?.firstOrNull() ?: return null
+            val phase = offer.pricingPhases.pricingPhaseList.lastOrNull() ?: return null
+            return Offer(pd, phase.formattedPrice, offer.offerToken, true)
+        }
+        val one = pd.oneTimePurchaseOfferDetails ?: return null
+        return Offer(pd, one.formattedPrice, null, false)
     }
 
     fun buy(activity: Activity, offer: Offer): Boolean {
@@ -117,6 +164,7 @@ object Premium : PurchasesUpdatedListener {
         val p = BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(offer.details)
         offer.offerToken?.let { p.setOfferToken(it) }
         val r = c.launchBillingFlow(activity, BillingFlowParams.newBuilder().setProductDetailsParamsList(listOf(p.build())).build())
+        purchaseNote = "mở cửa sổ mua ${offer.details.productId}: ${note(r)}"
         Telemetry.event("premium_checkout", "product" to offer.details.productId)
         return r.responseCode == BillingClient.BillingResponseCode.OK
     }
@@ -146,6 +194,12 @@ object Premium : PurchasesUpdatedListener {
     }
 
     override fun onPurchasesUpdated(r: BillingResult, purchases: MutableList<Purchase>?) {
+        purchaseNote = note(r)
+        when (r.responseCode) {
+            BillingClient.BillingResponseCode.OK, BillingClient.BillingResponseCode.USER_CANCELED -> {}
+            BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED -> restore(null)
+            else -> { Log.w(TAG, "Purchase: ${r.responseCode} ${r.debugMessage}"); _failures.value += 1 }
+        }
         if (r.responseCode != BillingClient.BillingResponseCode.OK || purchases == null) return
         val ids = setOf(BuildConfig.PREMIUM_SUB_ID, BuildConfig.PREMIUM_LIFETIME_ID)
         for (p in purchases) {
@@ -168,6 +222,37 @@ object Premium : PurchasesUpdatedListener {
         if (::app.isInitialized) app.store.premiumCached = on
         Telemetry.userProperty("premium", on.toString())
     }
+
+    private fun note(r: BillingResult): String =
+        if (r.responseCode == BillingClient.BillingResponseCode.OK) "OK"
+        else "LỖI ${r.responseCode} ${r.debugMessage} → " + when (r.responseCode) {
+            BillingClient.BillingResponseCode.USER_CANCELED -> "người dùng hủy"
+            BillingClient.BillingResponseCode.BILLING_UNAVAILABLE ->
+                "chưa đăng nhập Google Play, Play quá cũ, hoặc quốc gia không hỗ trợ thanh toán"
+            BillingClient.BillingResponseCode.ITEM_UNAVAILABLE -> "tài khoản này chưa được mua gói, hoặc gói chưa kích hoạt"
+            BillingClient.BillingResponseCode.DEVELOPER_ERROR -> "sai mã gói, hoặc app không phải bản cài từ Google Play"
+            BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED -> "tài khoản này đã mua rồi"
+            else -> "lỗi mạng hoặc phía Google Play, thử lại sau"
+        }
+
+    private fun unfetchedHint(status: Int): String = when (status) {
+        3 -> "không tìm thấy. Kiểm tra: app cài từ link thử nghiệm, tài khoản có trong danh sách thử, gói vừa tạo thì đợi vài giờ."
+        4 -> "gói chưa có giá đang hoạt động cho tài khoản hoặc quốc gia này."
+        else -> "lỗi phía Google Play hoặc sai định dạng mã."
+    }
+
+    /** Text for the hidden diagnostics dialog (Profile → tap the version line 7 times). */
+    fun report(ctx: Context): String = buildString {
+        val installer = runCatching {
+            @Suppress("DEPRECATION") ctx.packageManager.getInstallerPackageName(ctx.packageName)
+        }.getOrNull()
+        appendLine("Mua Premium")
+        appendLine("Nguồn cài app: " + if (installer == "com.android.vending") "Google Play" else "KHÔNG phải Google Play (${installer ?: "cài từ file"}) → có thể không mua được")
+        appendLine("Kết nối Google Play: $setupNote")
+        for (id in listOf(BuildConfig.PREMIUM_SUB_ID, BuildConfig.PREMIUM_LIFETIME_ID)) appendLine("• $id: ${productNotes[id] ?: "chưa có kết quả"}")
+        productNotes["truy vấn"]?.let { appendLine("Lỗi truy vấn gần nhất: $it") }
+        appendLine("Lần mua gần nhất: $purchaseNote")
+    }.trimEnd()
 
     /** Play Store page where the user manages / cancels the subscription. */
     fun manageUrl(ctx: Context): String =
