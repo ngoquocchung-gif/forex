@@ -1,0 +1,22 @@
+name = "vozneli-community-library-dev"
+main = "src/worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = false
+
+[vars]
+BUCKET_NAME = "vozneli-community-library-dev"
+R2_LIBRARY_BUDGET_BYTES = "8000000000"
+OTHER_R2_USAGE_BYTES = "0"
+
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "vozneli-community-library-dev"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "vozneli-community-library-dev"
+database_id = "CHUA_TAO"
+migrations_dir = "migrations"
+
+[triggers]
+crons = []
